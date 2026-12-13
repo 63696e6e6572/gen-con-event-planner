@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+*.local
+*.key
+*.pem
+node_modules/
+
+# Local event exports and schedule backups (kept on this computer, not saved)
+gencon-events-*.xlsx
+gencon_backup_*.json
+
+# Local-only process files from the Build It Right kit (licensed for personal use: never publish)
+CLAUDE.local.md
+.worktreeinclude
+ADOPTION-LOG.md
+COORDINATOR.md
+DEV.md
+DATA.md
+coordinator-manual.md
+parallel/
+rotation/
+tools/
+work-board/
+.claude/skills/

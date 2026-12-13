@@ -1,0 +1,48 @@
+# Technical debt: Gen Con Event Planner
+
+Known shortcuts and loose ends in the planner, kept here so they get fixed on purpose rather than
+rediscovered. Items are never removed: a fixed one moves to Done with the date and the evidence.
+
+Last reviewed: 2026-12-13
+
+Each item is one bold line, `- **#N [area] Title** (priority)`, followed by a short note on the problem,
+why it matters and what fixed looks like.
+
+Priorities: **P1** could lose someone's schedule or hurt them, so fix it next. **P2** will cause bugs
+or slow work down. **P3** is untidy but harmless.
+
+---
+
+## Open: security and privacy
+
+- **#1 [security] Three CDN libraries load with no tamper check** (P2)
+  `index.html` lines 7-9 load SheetJS 0.20.3, Luxon 3.4.4 and LZ-String 1.5.0 from CDNs with no
+  `integrity` attribute. A compromised CDN would run code inside users' planners, and the first open
+  needs internet although the spec asks for no outside references. Done: libraries inlined into the
+  file, or each tag carries an integrity hash and `crossorigin`, checked in Chrome DevTools.
+
+---
+
+## Open: everything else
+
+- **#2 [testing] No automated tests for clash and travel-buffer logic** (P2)
+  No test folder exists. A bug in the Scheduler gives someone an impossible schedule without
+  warning. Done: a runnable test covers the spec's example (A ends 2:00 PM at venue A, B starts
+  2:10 PM at venue B, 15-minute buffer: conflict), an overnight event and a same-venue move, and
+  fails when the logic is broken on purpose.
+
+- **#3 [docs] Spec in CLAUDE.md disagrees with the app** (P3)
+  The spec gives FullCalendar setup (the app uses its own CalRender), says Last Modified is an ISO
+  timestamp (README: Excel serial date), names SheetJS `xlsx-latest` (app pins 0.20.3) and says
+  "Initial Build Specification". It also says never to use `fetch()`, though the app deliberately
+  tries an automatic download (see `DECISIONS.md`). Claude may follow the wrong one. Done: the spec matches the app.
+
+- **#4 [repo] .claude/settings.local.json is saved in git** (P3)
+  A per-computer permissions file, tracked since v0.0.2. Done: `git rm --cached` it and add it to
+  `.gitignore`; the file stays on disk.
+
+---
+
+## Done
+
+_(none yet)_

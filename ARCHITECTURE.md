@@ -1,0 +1,62 @@
+# Architecture
+
+Last updated: 2026-12-13
+Project size: 2
+
+## What it is, in two sentences
+
+A single offline web page (`index.html`) where a Gen Con attendee imports the official event
+spreadsheet, filters about 24,000 events and builds a clash-free schedule with travel time between
+venues. The schedule stays in that browser and leaves only as files the attendee exports (CSV, iCal,
+print, backup).
+
+## Principles
+
+| # | Principle | Status | Held by / why not yet |
+|---|---|---|---|
+| 1 | Each rule has one home; nothing is copied. | habit | Clash math lives only in `Scheduler`. The default buffers (5 and 15 minutes) are written in 4 places. |
+| 2 | A schedule never leaves the browser except as a file the attendee saves. | habit | No upload code. The only network call is the event-list download from gencon.com. |
+| 3 | One file, no build step. | habit | The shipped app is `index.html`. |
+| 4 | Each person sees only their own data. | doesn't apply yet | Becomes required with a sign-in (board DEC-2). |
+
+## Building blocks
+
+All in `index.html`; line numbers are approximate (2026-12-13).
+
+| Area | Its one home | What's still open |
+|---|---|---|
+| Settings: time zone, storage keys, column map | Section 1, line ~683 | |
+| Parser: spreadsheet to events, venue names | `Parser`, ~763 | Checking the 2026 exports (board OPS-3) |
+| Storage: browser storage, compression, quota fallback | `Storage`, ~895 | |
+| Scheduler: buffers and clash rules | `Scheduler`, ~974 | No tests (TECH_DEBT #2) |
+| Recommendations: scoring | `Recs`, ~1038 | |
+| Exports: CSV, Sheets CSV, iCal, print | `Exports`, ~1094 | |
+| Calendar drawing | `CalRender`, ~1193 | |
+| App: state, auto-update, import, filters, views, backup | `App`, ~1398 | |
+| Styles | lines 10-485 | |
+| Libraries (SheetJS, Luxon, LZ-String) | CDN, lines 7-9 | No tamper check (TECH_DEBT #1) |
+
+## The data
+
+- **Events:** public data from Gen Con's spreadsheet. Stored compressed under `gencon_v1_events`,
+  with `gencon_v1_meta` noting when they were last updated. Replaced by a re-import or the auto-update.
+- **The attendee's own data** (`gencon_v1_user`, version 1): scheduled event IDs, favorites, a
+  friend's schedule and buffer settings. Only in that browser. It leaves as a backup file and comes
+  back by restoring one; IDs no longer in the event list are dropped. A friend's schedule only
+  arrives by restoring a backup.
+
+## What we will not build (yet)
+
+- Sign-in, accounts or server storage, until decision DEC-2 (this makes the project size 3).
+- Payments.
+- A phone layout (backlog FEAT-2).
+
+## Phased plan
+
+1. Make sure what's live is known and works (board To do: OPS-1 to OPS-3, DEC-1).
+2. The two P2 debts: library tamper check, Scheduler tests.
+3. Backlog features in the order the owner chooses.
+
+## Feature assessments
+
+_(none yet)_
