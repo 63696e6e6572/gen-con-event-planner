@@ -436,7 +436,7 @@ The Gen Con event export contains the following columns, in this order:
 | Materials Required | `materialsRequired` | Boolean-like string ("Yes"/"No") |
 | Materials Required Details | `materialsDetails` | Free text if materials required |
 | Start Date & Time | `start` | Parse to JS Date; format varies by export year |
-| Duration | `durationMinutes` | Stored in hours in XLSX (e.g. "2.0") - convert to minutes |
+| Duration | `durationMinutes` | Numeric cell, in hours (e.g. 2 or 0.5) - convert to minutes. In the 2026 exports it does not always equal End minus Start |
 | End Date & Time | `end` | Parse to JS Date; derive or use directly |
 | GM Names | `gm` | Comma-separated string of one or more names |
 | Website | `website` | Optional URL |
@@ -446,13 +446,13 @@ The Gen Con event export contains the following columns, in this order:
 | Total Rounds | `totalRounds` | Integer; null if not a tournament |
 | Minimum Play Time | `minPlayTime` | In hours; may differ from Duration |
 | Attendee Registration? | `requiresRegistration` | "Yes"/"No" - normalize to boolean |
-| Cost $ | `cost` | Numeric string (e.g. "4.00") - parse to float |
+| Cost $ | `cost` | Numeric cell (e.g. 4) - parse to float |
 | Location | `venue` | Building name - primary travel buffer key |
 | Room Name | `room` | Room within venue |
 | Table Number | `tableNumber` | Table within room; may be blank |
 | Special Category | `specialCategory` | Optional tag (e.g. "BGM.MTG" for Magic events) |
 | Tickets Available | `ticketsAvailable` | Integer; 0 means sold out |
-| Last Modified | `lastModified` | ISO timestamp - use to detect stale data on re-import |
+| Last Modified | `lastModified` | Excel serial date (numeric cell) - use to detect stale data on re-import |
 
 ## Normalized Event Object
 
@@ -495,7 +495,7 @@ The Gen Con event export contains the following columns, in this order:
 
 ## Parser Notes
 
-- `Duration` in the XLSX is expressed in hours as a decimal string (e.g. `"2.0"`, `"0.5"`). Multiply by 60 to get minutes.
+- `Duration` in the XLSX is expressed in hours as a number (e.g. `2`, `0.5`). Multiply by 60 to get minutes.
 - `Start Date & Time` and `End Date & Time` format may shift between Gen Con export years. The parser should attempt multiple known formats and log a warning on failure rather than hard-crashing.
 - `Game ID` is the canonical dedup key. On re-import, if a row's `Game ID` already exists in the dataset, update the record only if `Last Modified` is newer.
 - `GM Names` may contain multiple names separated by commas. Store as a raw string; split only at display time.
