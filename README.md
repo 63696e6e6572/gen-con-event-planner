@@ -125,7 +125,7 @@ The app expects the official Gen Con event export format (32 columns, A–AF):
 | X | Minimum Play Time | Numeric hours |
 | Y | Attendee Registration? | |
 | Z | Cost $ | Numeric |
-| AA | Location (venue) | Building name |
+| AA | Location | Venue (building name) |
 | AB | Room Name | |
 | AC | Table Number | |
 | AD | Special Category | |
@@ -147,7 +147,7 @@ All times are parsed as `America/Indiana/Indianapolis` (UTC−4 during conventio
 
 Built for **Gen Con**, the largest tabletop gaming convention in North America, held annually in Indianapolis, Indiana. The 2026 convention runs **July 29 – August 2** at the Indiana Convention Center and surrounding hotels.
 
-The official event catalog contains approximately 24,000 events across 19 event types (board games, RPGs, seminars, workshops, tournaments, LARPs, and more) spread across multiple venues within walking distance of each other.
+The official event catalog contains roughly 26,000 events (2026 exports) across 19 event types (board games, RPGs, seminars, workshops, tournaments, LARPs, and more) spread across multiple venues within walking distance of each other.
 
 ---
 
