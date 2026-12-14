@@ -6,7 +6,7 @@ Project size: 2
 ## What it is, in two sentences
 
 A single offline web page (`index.html`) where a Gen Con attendee imports the official event
-spreadsheet, filters about 24,000 events and builds a clash-free schedule with travel time between
+spreadsheet, filters about 24,000 events and builds a schedule that flags clashes, including travel time between
 venues. The schedule stays in that browser and leaves only as files the attendee exports (CSV, iCal,
 print, backup).
 
@@ -28,9 +28,9 @@ All in `index.html`; line numbers are approximate (2026-12-13).
 | Settings: time zone, storage keys, column map | Section 1, line ~683 | |
 | Parser: spreadsheet to events, venue names | `Parser`, ~763 | Checking the 2026 exports (board OPS-3) |
 | Storage: browser storage, compression, quota fallback | `Storage`, ~895 | |
-| Scheduler: buffers and clash rules | `Scheduler`, ~974 | No tests (TECH_DEBT #2) |
+| Scheduler: buffers, clash rules, free windows, alternative sessions | `Scheduler`, ~974. A clash shows a warning, but the event can still be added (`App.addToSchedule`, ~2376) | No tests (TECH_DEBT #2) |
 | Recommendations: scoring | `Recs`, ~1038 | |
-| Exports: CSV, Sheets CSV, iCal, print | `Exports`, ~1094 | |
+| Exports: CSV, iCal, print, backup file | `Exports`, ~1094; `exportCSV` and `exportICS` are attached at ~3421 | No separate Google Sheets CSV, although the README lists one (TECH_DEBT #3) |
 | Calendar drawing | `CalRender`, ~1193 | |
 | App: state, auto-update, import, filters, views, backup | `App`, ~1398 | |
 | Styles | lines 10-485 | |

@@ -35,7 +35,9 @@ or slow work down. **P3** is untidy but harmless.
   The spec gives FullCalendar setup (the app uses its own CalRender), says Last Modified is an ISO
   timestamp (README: Excel serial date), names SheetJS `xlsx-latest` (app pins 0.20.3) and says
   "Initial Build Specification". It also says never to use `fetch()`, though the app deliberately
-  tries an automatic download (see `DECISIONS.md`). Claude may follow the wrong one. Done: the spec matches the app.
+  tries an automatic download (see `DECISIONS.md`). The README also lists a separate "Google Sheets CSV" export that the app does not have,
+  and says conflict detection "prevents" overlaps, while the app warns and still allows the add. Claude
+  may follow the wrong one. Done: the spec and README match the app.
 
 ---
 
