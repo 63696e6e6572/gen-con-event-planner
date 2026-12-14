@@ -1,8 +1,12 @@
 # Handoff
 
 Updated: 2026-12-13
-Live version: v0.1.9 (save `3f17a84`, 2026-05-17) is the last app change. Where it is hosted online
-is not recorded yet (board OPS-2).
+Live version: v0.1.9 (save `3f17a84`, 2026-05-17) is the last app change.
+Where it is live: `index.html` on the `main` branch of the public GitHub repo,
+https://github.com/63696e6e6572/gen-con-event-planner/blob/main/index.html. People asking for the
+planner are pointed there; they download the file and open it in a browser. There is no GitHub Pages
+site. Checked 2026-12-13: the file on GitHub is byte-for-byte the v0.1.9 file (same SHA-256 as
+`3f17a84`). The page itself shows no version number.
 
 ## Where things stand
 
@@ -47,7 +51,7 @@ Kit pieces added (details in `ADOPTION-LOG.md`):
 ## Next, in order
 
 1. Get the docs pull request to a clean Copilot review, then the owner merges it (OPS-1).
-2. Record where the app is live and check it is v0.1.9 (OPS-2).
+2. ~~Record where the app is live and check it is v0.1.9 (OPS-2).~~ Done 2026-12-13.
 3. Data: check the May, June and July 2026 exports import cleanly (OPS-3).
 4. Notes on how Gen Con 2026 went (DEC-1).
 5. Optionally start the first versions of the roles (Coordinator v1, Dev v1, Data v1) with `take-over`.
@@ -58,7 +62,6 @@ Kit pieces added (details in `ADOPTION-LOG.md`):
 
 ## Unknown to this handoff
 
-- Where the app is live, and whether it matches v0.1.9.
 - What happened at Gen Con 2026: whether others used it, and any problems found.
 - Whether Copilot reviews will run on this repo: it has had no pull requests so far, only direct saves
   to `main`.
