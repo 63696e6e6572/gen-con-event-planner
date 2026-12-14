@@ -39,11 +39,14 @@ All in `index.html`; line numbers are approximate (2026-12-13).
 ## The data
 
 - **Events:** public data from Gen Con's spreadsheet. Stored compressed under `gencon_v1_events`,
-  with `gencon_v1_meta` noting when they were last updated. Replaced by a re-import or the auto-update.
+  with `gencon_v1_meta` noting when they were last updated and checked. Updated by a re-import or the
+  automatic download.
 - **The attendee's own data** (`gencon_v1_user`, version 1): scheduled event IDs, favorites, a
-  friend's schedule and buffer settings. Only in that browser. It leaves as a backup file and comes
-  back by restoring one; IDs no longer in the event list are dropped. A friend's schedule only
-  arrives by restoring a backup.
+  friend's schedule and buffer settings. Only in that browser. Friend's-schedule entries are added and
+  removed one event at a time from the event details panel (`App.toggleFriendsSchedule`, ~2426), and
+  also come back with a restored backup. The data leaves the browser as a backup file
+  (`App.backupUserData`) and comes back by restoring one (`App.restoreUserData`), which drops IDs that
+  are not in the current event list; a normal page load keeps every saved ID.
 
 ## What we will not build (yet)
 
