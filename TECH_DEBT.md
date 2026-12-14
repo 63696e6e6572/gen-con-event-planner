@@ -37,12 +37,11 @@ or slow work down. **P3** is untidy but harmless.
   "Initial Build Specification". It also says never to use `fetch()`, though the app deliberately
   tries an automatic download (see `DECISIONS.md`). Claude may follow the wrong one. Done: the spec matches the app.
 
-- **#4 [repo] .claude/settings.local.json is saved in git** (P3)
-  A per-computer permissions file, tracked since v0.0.2. Done: `git rm --cached` it and add it to
-  `.gitignore`; the file stays on disk.
-
 ---
 
 ## Done
 
-_(none yet)_
+- **#4 [repo] .claude/settings.local.json is saved in git** (P3)
+  A per-computer permissions file, tracked since v0.0.2. Fixed 2026-12-13 in pull request #1: removed
+  from git with `git rm --cached`, listed in `.gitignore`; `git check-ignore` confirms it and the file
+  is still on disk.

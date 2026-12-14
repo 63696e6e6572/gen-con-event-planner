@@ -15,7 +15,7 @@ print, backup).
 | # | Principle | Status | Held by / why not yet |
 |---|---|---|---|
 | 1 | Each rule has one home; nothing is copied. | habit | Clash math lives only in `Scheduler`. The default buffers (5 and 15 minutes) are written in 4 places. |
-| 2 | A schedule never leaves the browser except as a file the attendee saves. | habit | No upload code. The only network call is the event-list download from gencon.com. |
+| 2 | A schedule never leaves the browser except as a file the attendee saves. | habit | No upload code. At startup the page loads three libraries (SheetJS, Luxon, LZ-String) from CDNs, which sends no user data; the only data request is the event-list download from gencon.com. |
 | 3 | One file, no build step. | habit | The shipped app is `index.html`. |
 | 4 | Each person sees only their own data. | doesn't apply yet | Becomes required with a sign-in (board DEC-2). |
 

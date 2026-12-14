@@ -20,7 +20,7 @@ Kit pieces added (details in `ADOPTION-LOG.md`):
 - **Project manual:** `CLAUDE.local.md` says Size 2 and how we work.
 - **Session notes:** this file, plus the `startup` and `handoff` routines.
 - **Work board:** private board in the owner's Claude account, 8 cards; rules in `CLAUDE.local.md`.
-- **Technical debt:** `TECH_DEBT.md` with 4 items (2 P2, 2 P3) and `tools/debt-status.mjs`.
+- **Technical debt:** `TECH_DEBT.md` with 4 items (2 P2, 2 P3; #4 fixed in this pull request) and `tools/debt-status.mjs`.
 - **Plan before building:** `ARCHITECTURE.md`, `DECISIONS.md`, `DISCOVERY.md`; feature assessments are
   shown to the owner before building.
 - **Quality plan:** `QA_PLAN.md` and `UAT.md` (four human checks); no check command exists yet.

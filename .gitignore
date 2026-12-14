@@ -10,6 +10,9 @@ node_modules/
 gencon-events-*.xlsx
 gencon_backup_*.json
 
+# Machine-local Claude Code settings
+.claude/settings.local.json
+
 # Local-only process files from the Build It Right kit (licensed for personal use: never publish)
 CLAUDE.local.md
 .worktreeinclude

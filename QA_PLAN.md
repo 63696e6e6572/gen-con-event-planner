@@ -34,7 +34,7 @@ Until then, the human checks in `UAT.md` are the only proof, and every "done" sa
 | Narrow screens | skipped on purpose | no | Desktop-first; a phone layout is a later choice (FEAT-2, `DISCOVERY.md`). |
 | Keyboard use and contrast | not yet | no | The spec asks for keyboard navigation and readable contrast; nothing checks it yet. |
 | Look at the live copy after a release | not yet | yes | Where it is live is not recorded yet (board OPS-2). |
-| Human checks in `UAT.md` | yes | U1-U4 | The only proof today. |
+| Human checks in `UAT.md` | defined, not run yet | U1-U4 | The only proof today; a check counts as run once it has a line in the `UAT.md` log. |
 | Sign-in and data-access checks | doesn't apply yet | | Needed once there is a sign-in (DEC-2). |
 
 ## What each kind of change needs before release
