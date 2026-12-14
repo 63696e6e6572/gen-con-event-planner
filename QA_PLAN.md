@@ -33,7 +33,7 @@ Until then, the human checks in `UAT.md` are the only proof, and every "done" sa
 | Other browsers | partly | Chrome and Edge: yes | Chrome and Edge by hand (UAT). Firefox and Safari are on the backlog (OPS-4). |
 | Narrow screens | skipped on purpose | no | Desktop-first; a phone layout is a later choice (FEAT-2, `DISCOVERY.md`). |
 | Keyboard use and contrast | not yet | no | The spec asks for keyboard navigation and readable contrast; nothing checks it yet. |
-| Look at the live copy after a release | not yet | yes | Where it is live is not recorded yet (board OPS-2). |
+| Look at the live copy after a release | defined, run once | yes | The live copy is `index.html` on GitHub's `main` branch (board OPS-2). After a release, compare its SHA-256 with the released save; checked 2026-12-13: identical to v0.1.9. |
 | Human checks in `UAT.md` | defined, not run yet | U1-U4 | The only proof today; a check counts as run once it has a line in the `UAT.md` log. |
 | Sign-in and data-access checks | doesn't apply yet | | Needed once there is a sign-in (DEC-2). |
 
