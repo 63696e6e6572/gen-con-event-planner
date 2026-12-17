@@ -1,6 +1,6 @@
 # Handoff
 
-Updated: 2026-12-13
+Updated: 2026-12-16
 Live version: v0.1.9 (save `3f17a84`, 2026-05-17) is the last app change.
 Where it is live: `index.html` on the `main` branch of the public GitHub repo,
 https://github.com/63696e6e6572/gen-con-event-planner/blob/main/index.html. People asking for the
@@ -37,8 +37,8 @@ Kit pieces added (details in `ADOPTION-LOG.md`):
 ## Saved but not live yet
 
 - The project docs (this file, `ARCHITECTURE.md`, `DECISIONS.md`, `DISCOVERY.md`, `QA_PLAN.md`, `UAT.md`,
-  `TECH_DEBT.md`, `.gitignore`) go to GitHub through pull request `docs/project-notes` (board OPS-1).
-  The app itself is unchanged.
+  `TECH_DEBT.md`, `.gitignore`) reached GitHub in pull request #1 (board OPS-1). The app itself is
+  unchanged.
 - The kit's own files (rules in `CLAUDE.local.md`, charters, routines, scripts, board files, registers)
   stay on this computer only: the kit's licence forbids publishing them and the repo is public. Their
   full history is on the local branch `kit-history`, which must never be pushed.
@@ -50,21 +50,22 @@ Kit pieces added (details in `ADOPTION-LOG.md`):
 
 ## Next, in order
 
-1. Get the docs pull request to a clean Copilot review, then the owner merges it (OPS-1).
+1. ~~Get the docs pull request to a clean Copilot review, then the owner merges it (OPS-1).~~ Done 2026-12-13.
 2. ~~Record where the app is live and check it is v0.1.9 (OPS-2).~~ Done 2026-12-13.
-3. Data: check the May, June and July 2026 exports import cleanly (OPS-3).
-4. Notes on how Gen Con 2026 went (DEC-1).
-5. Optionally start the first versions of the roles (Coordinator v1, Dev v1, Data v1) with `take-over`.
+3. ~~Data: check the May, June and July 2026 exports import cleanly (OPS-3).~~ Done 2026-12-13, see
+   `DATA_NOTES.md`.
+4. ~~Notes on how Gen Con 2026 went (DEC-1).~~ Done 2026-12-16, see `DISCOVERY.md`.
+5. The owner picks the next card from the backlog. Coordinator v1 and Data v1 have started; Dev v1
+   starts with the first card that changes the app.
 
 ## Blocked, and what on
 
-- Nothing blocked; OPS-1 is in review.
+- Nothing blocked.
 
 ## Unknown to this handoff
 
-- What happened at Gen Con 2026: whether others used it, and any problems found.
-- Whether Copilot reviews will run on this repo: it has had no pull requests so far, only direct saves
-  to `main`.
+- Whether the other three people who used it at Gen Con 2026 hit problems they did not mention.
+- How the 2026 exports look and save in a real browser (`UAT.md` U3 has not been run).
 
 ## Prompt for the next session
 
