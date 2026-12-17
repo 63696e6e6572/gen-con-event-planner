@@ -124,10 +124,10 @@ result, not on a load error.
 | `canAdd` always true | 12 |
 | `Scheduler` renamed | the loader's "not found" message |
 
-**Docs changed with the build.** The command goes in `QA_PLAN.md` and `CLAUDE.md`; "No tests" comes
-out of the building-blocks table; the choices above go in `DECISIONS.md`; TECH_DEBT #2 moves to Done
-with the results. `QA_PLAN.md` asks for a table of results: Node's own pass/fail list and totals will
-serve, and the wording there will say so.
+**Docs changed with the build.** The command is in `QA_PLAN.md` (it is not in `CLAUDE.md`); "No tests" came
+out of the building-blocks table; the choices above are in `DECISIONS.md`; TECH_DEBT #2 moved to Done
+with the results. `QA_PLAN.md` asked for a table of results: Node's own pass/fail list and totals
+serve, and the wording there says so.
 
 **Results (2026-12-16, Node 22.23.3).** 14 tests: 13 passed, 0 failed, 1 todo (case 14, board BUG-3).
 Each of the nine breaks made the run fail, with every case listed for it among the failures: buffer
