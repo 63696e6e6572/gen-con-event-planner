@@ -63,4 +63,71 @@ All in `index.html`; line numbers are approximate (2026-12-13).
 
 ## Feature assessments
 
-_(none yet)_
+### TD-1: automated tests for the clash and travel-time rules (planned 2026-12-16, not built)
+
+**Where it fits.** TECH_DEBT #2 and the first row of `QA_PLAN.md`. It adds tests only: `index.html`
+and the rules do not change.
+
+**Reused, by name.** `Scheduler.bufferMs`, `Scheduler.conflicts`, `Scheduler.getConflicts` and
+`Scheduler.canAdd`, read out of `index.html` itself. The 5 and 15 minute defaults are those of
+`Storage.defaultUser`. `UAT.md` U2 stays as the check of what the attendee sees on screen.
+
+**New.** One tracked file, `tests/scheduler.test.mjs`, run from the project folder with
+`node --test tests/*.test.mjs`. It uses Node's built-in test runner and `node:vm`, with no
+`package.json` and no installed packages (this computer has Node 22.23.3). The app is still built and
+used without Node.
+
+- A small loader in that file takes the text from `const Scheduler = {` up to the "SECTION 5" comment
+  and runs it. It fails with a clear message if either marker is gone. It reads `../index.html` unless
+  `PLANNER_HTML` names another file, which lets us test a broken copy.
+- Times are written as Indianapolis convention times (UTC-4), so no date library is needed.
+
+**Test cases.** Buffers are 5 (same venue) and 15 (different venues) unless stated. ICC and JW are
+two venues.
+
+| # | Case | Expected |
+|---|---|---|
+| 1 | Spec example: A ends 2:00 PM at ICC, B starts 2:10 PM at JW. Tried in both orders | clash |
+| 2 | Different venues, gap of 14 minutes, then exactly 15 | clash, then no clash |
+| 3 | Same venue, other room: B starts 2:10, 2:05, then 2:04 | no clash, no clash, clash |
+| 4 | Times overlap in one venue; one event wholly inside another | clash |
+| 5 | Buffer set to 30, different venues, gap of 20 | clash (no clash at 15) |
+| 6 | A runs 11 PM to 3 AM; B runs 1 to 2 AM that night | clash |
+| 7 | Same A; B at another venue starts 3:14 AM, then 3:15 AM | clash, then no clash |
+| 8 | Same A; B before it at another venue ends 10:46 PM, then 10:45 PM | clash, then no clash |
+| 9 | Same A; B at 1 AM on the following night | no clash |
+| 10 | Venue blank on both events, gap of 10 | clash (treated as different venues) |
+| 11 | An event against itself | no clash |
+| 12 | `getConflicts` and `canAdd` with a mixed list, then an empty one | only the clashing events, in list order, and false; then none and true |
+| 13 | No buffer settings saved (`{}`) | 5 and 15 are used |
+| 14 | Same venue buffer set to 0; different venue buffer set to 0 (back-to-back events) | no clash. **Marked "todo": fails today** |
+
+**The buffer of 0.** The settings screen accepts 0 to 60 (`min="0"`), but `App.saveSettings` and
+`Scheduler.bufferMs` both use `|| 5` and `|| 15`, so 0 becomes 5 or 15. Checked by running `bufferMs`
+with 0: it returned 5 and 15. The error is on the cautious side (an extra warning, never a missed
+clash). Case 14 states what should happen and is marked "todo", so the run lists it without failing.
+Fixing it is separate work; the tests cover `bufferMs` only, not the settings screen.
+
+**Breaking the code on purpose.** Each break is made in a temporary copy of `index.html`, never the
+real one, and tested with `PLANNER_HTML`. It counts only if the named cases fail on their expected
+result, not on a load error.
+
+| Break | Cases that must fail |
+|---|---|
+| Buffer always 0 | 1, 2 |
+| Same-venue and different-venue buffers swapped | 1, 3 |
+| `<` and `>` become `<=` and `>=` | 2, 3, 7, 8 |
+| Only the first half of the overlap test is kept | 9 |
+| Only the time of day is compared, ignoring the date | 6 or 9 |
+| Blank venues count as the same venue | 10 |
+| Self-check removed | 11 |
+| `canAdd` always true | 12 |
+| `Scheduler` renamed | the loader's "not found" message |
+
+**Docs changed with the build.** The command goes in `QA_PLAN.md` and `CLAUDE.md`; "No tests" comes
+out of the building-blocks table; the choices above go in `DECISIONS.md`; TECH_DEBT #2 moves to Done
+with the results. `QA_PLAN.md` asks for a table of results: Node's own pass/fail list and totals will
+serve, and the wording there will say so.
+
+**We will not build.** Tests for `Parser`, `Exports`, `Storage`, alternative sessions or free
+windows; browser or screen tests; automation to run tests on GitHub; any change to the rules.
