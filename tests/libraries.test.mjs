@@ -31,12 +31,14 @@ test('L2. each library is built in once, exactly as published', () => {
 
 // A "</script" inside a library would end its block early, in the browser as here,
 // leaving the rest of the library as stray text between the markers.
-test('L3. the library blocks are whole: nothing stray between the markers', () => {
+test('L3. the library blocks are whole, and all between the markers', () => {
   const start = html.indexOf(LIBRARIES_START);
   const end = html.indexOf(LIBRARIES_END);
   assert.ok(start !== -1 && end > start, 'library markers not found in order');
   const between = withoutLibraries(html.slice(start + LIBRARIES_START.length, end));
   assert.equal(between.replace(/<!--[^>]*-->/g, '').trim(), '', 'stray text between the markers');
+  // The inliner rewrites only this region, so a block outside it would never be updated.
+  for (const b of blocks) assert.ok(b.start > start && b.end < end, `${b.name} is outside the library markers`);
   for (const b of blocks) assert.doesNotMatch(b.code, /<script/i, `${b.name} contains "<script"`);
 });
 

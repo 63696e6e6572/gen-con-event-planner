@@ -185,7 +185,7 @@ Its file-reading moves to `tests/helpers.mjs` so that both tests share it. The l
 |---|---|---|
 | L1 | No outside code: no `<script src=`, no outside stylesheet, no `import(` | none found |
 | L2 | Each library block appears exactly once, and its SHA-384 hash equals `libraries.json` | 3 of 3 match |
-| L3 | No `<script` or `</script` text inside a block | none |
+| L3 | No `<script` or `</script` text inside a block; every block between the markers (added after review) | none; all inside |
 | L4 | All three blocks come before the app's own `<script>` | true |
 | L5 | They work. LZ-String: compress and decompress a sample. Luxon: "07/30/2026 02:00 PM" in Indianapolis time is 18:00 UTC. SheetJS: write a small workbook and read it back | same values back |
 | — | The 14 TD-1 tests still pass on the new file | 13 passed, 1 todo |
@@ -220,6 +220,10 @@ Each break failed for its own reason:
 5. SheetJS moved below the app's script: L4 "xlsx comes after the app's script".
 6. A hash changed in `libraries.json`: L2 "lz-string: hash differs".
 7. The script given a changed Luxon: it stopped ("hash ... does not match") and the file was unchanged.
+8. (Added after review, 2026-12-17.) L3 now also checks that every block lies between the markers,
+   because the script rewrites only that region. Moving the LZ-String block above the start marker
+   made only L3 fail, with "lz-string is outside the library markers". Run again: 18 passed, 0 failed,
+   1 todo, and `index.html` unchanged.
 
 **Differs from the plan.**
 - L3 can't see a `</script` inside a block, because the block ends there, for the browser too. It now
@@ -230,8 +234,9 @@ Each break failed for its own reason:
   comment.
 
 **Browser checks for the owner** (Chrome, then Edge; test browser profile lease):
-- B1 (`UAT.md` U5). With Wi-Fi off, open the new `index.html` in a fresh profile and import a Gen Con spreadsheet:
-  the events load and no error message shows.
+- B1 (`UAT.md` U5). With Wi-Fi off, open the new `index.html` in a fresh profile. It first shows "Auto-download blocked by
+  Gencon.com policy." (the automatic download failing, expected offline). Then import a Gen Con spreadsheet from disk:
+  the events load, with no other error message.
 - B2 (U6). With Wi-Fi on, open it with DevTools (F12) on the Network tab and reload: nothing is requested
   from cdn.sheetjs.com or cdn.jsdelivr.net.
 - B3 (U1 covers the same ground with a backup). Open it in a profile that has a v0.1.9 schedule: the same events, favorites and settings are
