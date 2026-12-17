@@ -1,6 +1,6 @@
 # Architecture
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 Project size: 2
 
 ## What it is, in two sentences
@@ -138,3 +138,94 @@ found" message).
 
 **We will not build.** Tests for `Parser`, `Exports`, `Storage`, alternative sessions or free
 windows; browser or screen tests; automation to run tests on GitHub; any change to the rules.
+
+### TD-2: protect the planner from tampered outside code (planned 2026-12-17, not built)
+
+**Where it fits.** TECH_DEBT #1. `index.html` lines 7-9 load SheetJS 0.20.3 (cdn.sheetjs.com),
+Luxon 3.4.4 and LZ-String 1.5.0 (jsDelivr) with no check. A changed copy would run inside the planner,
+where it can read the saved schedule. It touches Parser (`XLSX`), Storage (`LZString`) and everything
+that uses dates (`luxon`), but none of the app's own code changes.
+
+**The two ways, compared.** Checked 2026-12-17 by downloading each file twice with `curl`.
+
+| | Built into `index.html` (inline) | Integrity hash + `crossorigin` on the CDN tags |
+|---|---|---|
+| First open with no internet | Works: nothing is fetched | Fails as today: no libraries, blank planner |
+| File size | 162 KB becomes about 1.2 MB (SheetJS alone is 952 KB) | Unchanged |
+| A changed outside copy | Cannot reach the planner: nothing outside is loaded | Browser refuses it, and the planner does not start at all, with no message |
+| Updating a library | Run one script that downloads the new version, checks its hash and replaces the block; tests show it still works | Change the address and the hash by hand |
+| `file://` | No issue | Needs CORS from a page with no origin. All three servers send `Access-Control-Allow-Origin: *`, so it should work, but only a browser can prove it |
+| Other risks | The page has to stay UTF-8 (SheetJS has non-ASCII text; the page already says UTF-8), and a library must never contain `<script` or `</script` (none does today) | cdn.sheetjs.com serves its file with `max-age=0, must-revalidate`, not as a fixed file. If SheetJS ever rebuilds 0.20.3, the hash stops matching and the planner breaks for everyone |
+| Fits the spec and `DISCOVERY.md` | Yes: "no external file references", and it works with no internet at the convention | Only partly: outside references remain |
+
+**Recommendation: build them in.** Cost: the file is about seven times bigger (about 1.2 MB), so
+GitHub may show "view raw" instead of the code, and the change is a one-time 1 MB diff. Risk: an
+update is a deliberate step rather than automatic, which is the point. It needs nothing from the owner
+beyond the browser checks below.
+
+**Reused, by name.** The `PLANNER_HTML` way of testing a broken copy from `tests/scheduler.test.mjs`.
+Its file-reading moves to `tests/helpers.mjs` so that both tests share it. The library globals stay
+`XLSX`, `luxon` and `LZString`, so `Parser`, `Storage` and the rest are untouched.
+
+**New, each in one place.**
+- `vendor/libraries.json`: for each library, the name, version, official address, and the SHA-384
+  hash of the file as published. That is the hash I took on 2026-12-17; before recording it I will
+  check it against a second source (the npm package for Luxon and LZ-String, SheetJS's own `.tgz`
+  for SheetJS).
+- `scripts/inline-libraries.mjs`: downloads each file and stops if the hash differs from
+  `libraries.json`. It then writes the file into `index.html` as
+  `<script data-library="NAME" data-version="X">...</script>`, with a one-line licence note above it.
+  It is used once now and again at each library update. It is the only tool that touches those blocks.
+- `tests/libraries.test.mjs`, run by the same command, `node --test tests/*.test.mjs`.
+- App version v0.1.10 (from `parallel/registers/IDS.md`).
+
+**Test cases.** All automatic, with Node only.
+
+| # | Case | Expected |
+|---|---|---|
+| L1 | No outside code: no `<script src=`, no outside stylesheet, no `import(` | none found |
+| L2 | Each library block appears exactly once, and its SHA-384 hash equals `libraries.json` | 3 of 3 match |
+| L3 | No `<script` or `</script` text inside a block | none |
+| L4 | All three blocks come before the app's own `<script>` | true |
+| L5 | They work. LZ-String: compress and decompress a sample. Luxon: "07/30/2026 02:00 PM" in Indianapolis time is 18:00 UTC. SheetJS: write a small workbook and read it back | same values back |
+| — | The 14 TD-1 tests still pass on the new file | 13 passed, 1 todo |
+
+**Breaking it on purpose.** Each break is made in a temporary copy, tested with `PLANNER_HTML`.
+
+| Break | Must fail |
+|---|---|
+| Change one character inside the Luxon block | L2 (hash), for Luxon only |
+| Put the CDN `<script src=...>` line back | L1 |
+| Put `</script>` text inside the LZ-String block | L3 |
+| Remove the LZ-String block | L2 ("missing") and L5 |
+| Move the SheetJS block below the app's script | L4 |
+| Change a hash in a copy of `libraries.json` | L2 |
+| Have the script download a changed copy (a local file in place of the address) | the script stops and `index.html` is unchanged |
+
+**How "a tampered copy is blocked" is proven.** With the libraries built in, the browser never
+fetches outside code, which L1 proves. A tampered library could only arrive through an update, and
+there the script and L2 refuse any file whose hash differs from the recorded one, which the breaks
+above prove.
+
+**Browser checks for the owner** (Chrome, then Edge; test browser profile lease):
+- B1. With Wi-Fi off, open the new `index.html` in a fresh profile and import a Gen Con spreadsheet:
+  the events load and no error message shows.
+- B2. With Wi-Fi on, open it with DevTools (F12) on the Network tab and reload: nothing is requested
+  from cdn.sheetjs.com or cdn.jsdelivr.net.
+- B3. Open it in a profile that has a v0.1.9 schedule: the same events, favorites and settings are
+  still there.
+- Then `UAT.md` U1 to U4, as `QA_PLAN.md` requires for changes that affect Parser and Storage.
+
+**Docs in the same change.** README "Dependencies (CDN)" and Architecture parts; `ARCHITECTURE.md`
+principle 2 and the Libraries row; `QA_PLAN.md` known gaps; `DECISIONS.md` (below); TECH_DEBT #1 to
+Done with the results. `CLAUDE.md` still tells you to load libraries from CDNs (TECH_DEBT #3). Dev
+will propose that wording, and the owner changes it.
+
+**DECISIONS.md entry.** "[2026-12-17] The libraries are built into `index.html`, over loading them
+from CDNs with integrity hashes. Why: it works with no internet on the first open, nothing outside can
+change the code, and the spec asks for no outside references. Cost: the file is about 1.2 MB. Revisit
+if: the file size causes problems, or a library needs frequent security updates."
+
+**We will not build.** A Content-Security-Policy (worth a later card; it behaves oddly on `file://`),
+automatic library updates, a check of the gencon.com spreadsheet download (that is data, not code),
+newer library versions (same versions, only moved), or any change to the app's own code.
