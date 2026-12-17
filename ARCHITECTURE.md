@@ -56,7 +56,8 @@ All in `index.html`; line numbers are approximate (2026-12-13).
 
 ## Phased plan
 
-1. Make sure what's live is known and works (board To do: OPS-1 to OPS-3, DEC-1).
+1. ~~Make sure what's live is known and works (board OPS-1 to OPS-3, DEC-1).~~ Done 2026-12-16, apart from
+   the import check in a real browser (`UAT.md` U3).
 2. The two P2 debts: library tamper check, Scheduler tests.
 3. Backlog features in the order the owner chooses.
 

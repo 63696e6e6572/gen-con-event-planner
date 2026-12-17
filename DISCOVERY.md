@@ -1,6 +1,6 @@
 # Discovery
 
-Last updated: 2026-12-13
+Last updated: 2026-12-16
 
 ## The problem, in one paragraph
 
@@ -21,6 +21,16 @@ travel time between venues.
 
 Before this planner: the official event search plus a personal spreadsheet. Since Gen Con 2026, the
 owner has used this planner.
+
+## How it went at Gen Con 2026
+
+From the owner, 2026-12-16 (board DEC-1):
+
+- **Who used it:** four people, the owner and three others in their play group, all extensively.
+- **What broke:** nothing the owner is aware of. Nothing is recorded from the other three directly.
+- **Phones:** not used on phones, because it is mainly an offline tool.
+- **What might come next:** putting it online, on Vercel or a similar host, with a login. An idea for
+  later, not a decision (board DEC-2).
 
 ## What a replacement has to do
 
@@ -52,7 +62,9 @@ The owner decides what gets built and when, through the work board.
 - [2026-12-13] Why does the app try to download the event list itself? To keep it fresh when it
   can; gencon.com usually blocks automated downloads, so the file is downloaded and imported by hand.
   (owner)
+- [2026-12-16] How did Gen Con 2026 go? Four people used it extensively and nothing is known to have
+  broken; see "How it went at Gen Con 2026". (owner)
 
 ## Open questions
 
-1. Sign-in and shared schedules: if and how (board DEC-2).
+1. Going online with a sign-in, and shared schedules: if and how (board DEC-2).
