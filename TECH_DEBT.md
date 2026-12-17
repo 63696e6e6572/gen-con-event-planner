@@ -20,6 +20,9 @@ or slow work down. **P3** is untidy but harmless.
   `integrity` attribute. A compromised CDN would run code inside users' planners, and the first open
   needs internet although the spec asks for no outside references. Done: libraries inlined into the
   file, or each tag carries an integrity hash and `crossorigin`, checked in Chrome DevTools.
+  2026-12-17 (board TD-2, v0.1.10 on branch dev/td-2): built in and covered by `tests/libraries.test.mjs`
+  (18 passed, 0 failed, 1 todo; seven deliberate breaks each failed). Stays open until the Chrome check
+  (`UAT.md` U5, U6) is logged, as "done" above requires.
 
 ---
 

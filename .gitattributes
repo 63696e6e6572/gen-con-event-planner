@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The built-in libraries are checked by hash, so index.html keeps LF line endings everywhere
+index.html text eol=lf

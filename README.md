@@ -83,15 +83,19 @@ Single-file application — all CSS, HTML, and JavaScript are embedded in `index
 | `CalRender` | Custom DOM-based calendar renderer (day columns, event blocks, drag/drop) |
 | `App` | Top-level state, event wiring, filter pipeline, view coordination |
 
-### Dependencies (CDN)
+### Dependencies (built in)
 
-All dependencies load from CDN at startup. The app works offline after the first load if the browser has cached them.
+The three libraries are built into `index.html` (since v0.1.10), so the planner loads nothing from outside and works with no internet from the first open. Their published hashes are in `vendor/libraries.json`; `scripts/inline-libraries.mjs` writes them into the page and refuses any file whose hash differs.
 
 | Library | Version | Purpose |
 |---------|---------|---------|
 | [SheetJS](https://sheetjs.com) | 0.20.3 | XLSX parsing |
 | [Luxon](https://moment.github.io/luxon/) | 3.4.4 | Timezone-aware datetime handling |
 | [LZ-String](https://pieroxy.net/blog/pages/lz-string/index.html) | 1.5.0 | localStorage compression |
+
+Licences: SheetJS Apache-2.0, Luxon MIT, LZ-String MIT. A note above each library in `index.html` names its licence and source.
+
+**Updating a library:** change its version, address and SHA-384 in `vendor/libraries.json` (check the hash against a second source, such as the npm package), run `node scripts/inline-libraries.mjs`, then `node --test tests/*.test.mjs`. Both need Node, for development only.
 
 ### XLSX Schema
 
@@ -139,7 +143,8 @@ All times are parsed as `America/Indiana/Indianapolis` (UTC−4 during conventio
 - **Desktop-first** — layout assumes a wide screen; not optimized for mobile
 - **Browse cap** — the calendar browse view renders at most 150 events per day column to maintain performance; the full dataset is always available in Agenda and filter views
 - **localStorage limit** — approximately 5 MB per origin; very large datasets may require re-importing the XLSX each session if compression is insufficient
-- **Internet required on first load** — CDN dependencies must be fetched once; subsequent offline use works if the browser cached them
+- **File size** — about 1.2 MB, because the libraries are built in (SheetJS is most of it)
+- **Internet** — needed only to download the event spreadsheet; the planner itself runs with none
 
 ---
 

@@ -15,13 +15,13 @@ print, backup).
 | # | Principle | Status | Held by / why not yet |
 |---|---|---|---|
 | 1 | Each rule has one home; nothing is copied. | habit | Clash math lives only in `Scheduler`. The default buffers (5 and 15 minutes) are written in 4 places. |
-| 2 | A schedule never leaves the browser except as a file the attendee saves. | habit | No upload code. At startup the page loads three libraries (SheetJS, Luxon, LZ-String) from CDNs, which sends no user data; the only data request is the event-list download from gencon.com. |
+| 2 | A schedule never leaves the browser except as a file the attendee saves. | habit | No upload code. The libraries are built into the page (v0.1.10), so it loads no outside code; the only request is the event-list download from gencon.com. |
 | 3 | One file, no build step. | habit | The shipped app is `index.html`. |
 | 4 | Each person sees only their own data. | doesn't apply yet | Becomes required with a sign-in (board DEC-2). |
 
 ## Building blocks
 
-All in `index.html`; line numbers are approximate (2026-12-13).
+All in `index.html`; line numbers are approximate (2026-12-13; from v0.1.10 add about 29).
 
 | Area | Its one home | What's still open |
 |---|---|---|
@@ -34,7 +34,7 @@ All in `index.html`; line numbers are approximate (2026-12-13).
 | Calendar drawing | `CalRender`, ~1193 | |
 | App: state, auto-update, import, filters, views, backup | `App`, ~1398 | |
 | Styles | lines 10-485 | |
-| Libraries (SheetJS, Luxon, LZ-String) | CDN, lines 7-9 | No tamper check (TECH_DEBT #1) |
+| Libraries (SheetJS, Luxon, LZ-String) | Built in between the `libraries:start` and `libraries:end` comments, lines ~7-35; listed with their hashes in `vendor/libraries.json`; written only by `scripts/inline-libraries.mjs` | Checked by `tests/libraries.test.mjs` |
 
 ## The data
 
@@ -58,7 +58,7 @@ All in `index.html`; line numbers are approximate (2026-12-13).
 
 1. ~~Make sure what's live is known and works (board OPS-1 to OPS-3, DEC-1).~~ Done 2026-12-16, apart from
    the import check in a real browser (`UAT.md` U3).
-2. The two P2 debts: library tamper check; ~~Scheduler tests~~ (done 2026-12-16).
+2. The two P2 debts: ~~library tamper check~~ (built 2026-12-17, browser checks pending); ~~Scheduler tests~~ (done 2026-12-16).
 3. Backlog features in the order the owner chooses.
 
 ## Feature assessments
@@ -139,7 +139,7 @@ found" message).
 **We will not build.** Tests for `Parser`, `Exports`, `Storage`, alternative sessions or free
 windows; browser or screen tests; automation to run tests on GitHub; any change to the rules.
 
-### TD-2: protect the planner from tampered outside code (planned 2026-12-17, not built)
+### TD-2: protect the planner from tampered outside code (built 2026-12-17 as v0.1.10)
 
 **Where it fits.** TECH_DEBT #1. `index.html` lines 7-9 load SheetJS 0.20.3 (cdn.sheetjs.com),
 Luxon 3.4.4 and LZ-String 1.5.0 (jsDelivr) with no check. A changed copy would run inside the planner,
@@ -207,12 +207,34 @@ fetches outside code, which L1 proves. A tampered library could only arrive thro
 there the script and L2 refuse any file whose hash differs from the recorded one, which the breaks
 above prove.
 
+**Results (2026-12-17, Node 22.23.3).** The three files' hashes matched a second source: SheetJS's own
+`xlsx-0.20.3.tgz`, and the npm packages for Luxon (whose download matched the registry's own hash) and
+LZ-String. `node --test tests/*.test.mjs`: 19 tests, 18 passed, 0 failed, 1 todo (BUG-3). On the
+v0.1.9 file the new tests failed as they should (L1, L2 and L5). `index.html` grew from 162,073 to
+1,197,302 bytes. Running the script a second time gave the same file (SHA-256 `d50d2571...3a6d15`).
+Each break failed for its own reason:
+1. One character changed in Luxon: L2 "luxon: hash differs", and L5 (Luxon no longer loads).
+2. CDN tag put back: L1 "a <script src=...> tag".
+3. `</script>` inside LZ-String: L2 (hash), L3 "stray text between the markers", L5.
+4. LZ-String removed: L2 (not the libraries in `libraries.json`), L5 "lz-string missing".
+5. SheetJS moved below the app's script: L4 "xlsx comes after the app's script".
+6. A hash changed in `libraries.json`: L2 "lz-string: hash differs".
+7. The script given a changed Luxon: it stopped ("hash ... does not match") and the file was unchanged.
+
+**Differs from the plan.**
+- L3 can't see a `</script` inside a block, because the block ends there, for the browser too. It now
+  checks that nothing stray is left between the markers, which catches exactly that.
+- `.gitattributes` now keeps `index.html` at LF line endings, so a Windows checkout can't change the
+  libraries' bytes and their hashes.
+- L1's `import(` check looks only for a quoted address, because the app has the word "import (" in a
+  comment.
+
 **Browser checks for the owner** (Chrome, then Edge; test browser profile lease):
-- B1. With Wi-Fi off, open the new `index.html` in a fresh profile and import a Gen Con spreadsheet:
+- B1 (`UAT.md` U5). With Wi-Fi off, open the new `index.html` in a fresh profile and import a Gen Con spreadsheet:
   the events load and no error message shows.
-- B2. With Wi-Fi on, open it with DevTools (F12) on the Network tab and reload: nothing is requested
+- B2 (U6). With Wi-Fi on, open it with DevTools (F12) on the Network tab and reload: nothing is requested
   from cdn.sheetjs.com or cdn.jsdelivr.net.
-- B3. Open it in a profile that has a v0.1.9 schedule: the same events, favorites and settings are
+- B3 (U1 covers the same ground with a backup). Open it in a profile that has a v0.1.9 schedule: the same events, favorites and settings are
   still there.
 - Then `UAT.md` U1 to U4, as `QA_PLAN.md` requires for changes that affect Parser and Storage.
 

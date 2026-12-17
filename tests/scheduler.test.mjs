@@ -4,17 +4,15 @@
 // PLANNER_HTML=<file> tests another copy, such as one broken on purpose.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { plannerPath, readPlanner } from './helpers.mjs';
 
 const START_MARK = 'const Scheduler = {';
 const END_MARK = '// SECTION 5: RECOMMENDATIONS';
 
 function loadScheduler() {
-  const file = process.env.PLANNER_HTML
-    || fileURLToPath(new URL('../index.html', import.meta.url));
-  const html = readFileSync(file, 'utf8');
+  const file = plannerPath();
+  const html = readPlanner();
   const start = html.indexOf(START_MARK);
   const end = html.indexOf(END_MARK, start);
   if (start === -1 || end === -1) {
