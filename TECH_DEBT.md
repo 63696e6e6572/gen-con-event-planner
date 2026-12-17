@@ -25,12 +25,6 @@ or slow work down. **P3** is untidy but harmless.
 
 ## Open: everything else
 
-- **#2 [testing] No automated tests for clash and travel-buffer logic** (P2)
-  No test folder exists. A bug in the Scheduler gives someone an impossible schedule without
-  warning. Done: a runnable test covers the spec's example (A ends 2:00 PM at venue A, B starts
-  2:10 PM at venue B, 15-minute buffer: conflict), an overnight event and a same-venue move, and
-  fails when the logic is broken on purpose.
-
 - **#3 [docs] Spec in CLAUDE.md disagrees with the app** (P3)
   The spec gives FullCalendar setup (the app uses its own CalRender), says Last Modified is an ISO
   timestamp (README: Excel serial date), names SheetJS `xlsx-latest` (app pins 0.20.3) and says
@@ -47,3 +41,8 @@ or slow work down. **P3** is untidy but harmless.
   A per-computer permissions file, tracked since v0.0.2. Fixed 2026-12-13 in pull request #1: removed
   from git with `git rm --cached`, listed in `.gitignore`; `git check-ignore` confirms it and the file
   is still on disk.
+- **#2 [testing] No automated tests for clash and travel-buffer logic** (P2)
+  A bug in the Scheduler gives someone an impossible schedule without warning. Fixed 2026-12-16 (board
+  TD-1): `tests/scheduler.test.mjs`, run with `node --test tests/*.test.mjs`, covers the spec's
+  example, overnight events and a same-venue move against the code in `index.html`. 13 passed, 0
+  failed, 1 todo (board BUG-3); nine deliberate breaks each made it fail.

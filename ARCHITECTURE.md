@@ -1,6 +1,6 @@
 # Architecture
 
-Last updated: 2026-12-13
+Last updated: 2026-12-16
 Project size: 2
 
 ## What it is, in two sentences
@@ -28,7 +28,7 @@ All in `index.html`; line numbers are approximate (2026-12-13).
 | Settings: time zone, storage keys, column map | Section 1, line ~683 | |
 | Parser: spreadsheet to events, venue names | `Parser`, ~763 | Checking the 2026 exports (board OPS-3) |
 | Storage: browser storage, compression, quota fallback | `Storage`, ~895 | |
-| Scheduler: buffers, clash rules, free windows, alternative sessions | `Scheduler`, ~974. A clash shows a warning, but the event can still be added (`App.addToSchedule`, ~2376) | No tests (TECH_DEBT #2) |
+| Scheduler: buffers, clash rules, free windows, alternative sessions | `Scheduler`, ~974. A clash shows a warning, but the event can still be added (`App.addToSchedule`, ~2376) | Clash and buffer rules tested in `tests/scheduler.test.mjs`; alternative sessions and free windows are not |
 | Recommendations: scoring | `Recs`, ~1038 | |
 | Exports: CSV, iCal, print, backup file | `Exports`, ~1094; `exportCSV` and `exportICS` are attached at ~3421 | No separate Google Sheets CSV, although the README lists one (TECH_DEBT #3) |
 | Calendar drawing | `CalRender`, ~1193 | |
@@ -58,12 +58,12 @@ All in `index.html`; line numbers are approximate (2026-12-13).
 
 1. ~~Make sure what's live is known and works (board OPS-1 to OPS-3, DEC-1).~~ Done 2026-12-16, apart from
    the import check in a real browser (`UAT.md` U3).
-2. The two P2 debts: library tamper check, Scheduler tests.
+2. The two P2 debts: library tamper check; ~~Scheduler tests~~ (done 2026-12-16).
 3. Backlog features in the order the owner chooses.
 
 ## Feature assessments
 
-### TD-1: automated tests for the clash and travel-time rules (planned 2026-12-16, not built)
+### TD-1: automated tests for the clash and travel-time rules (built 2026-12-16)
 
 **Where it fits.** TECH_DEBT #2 and the first row of `QA_PLAN.md`. It adds tests only: `index.html`
 and the rules do not change.
@@ -128,6 +128,13 @@ result, not on a load error.
 out of the building-blocks table; the choices above go in `DECISIONS.md`; TECH_DEBT #2 moves to Done
 with the results. `QA_PLAN.md` asks for a table of results: Node's own pass/fail list and totals will
 serve, and the wording there will say so.
+
+**Results (2026-12-16, Node 22.23.3).** 14 tests: 13 passed, 0 failed, 1 todo (case 14, board BUG-3).
+Each of the nine breaks made the run fail, with every case listed for it among the failures: buffer
+always 0 (1, 2, 3, 5, 7, 8, 10, 12, 13); buffers swapped (1, 2, 3, 5, 7, 8, 10, 12, 13); `<=` and
+`>=` (2, 3, 7, 8, 13); first half only (2, 3, 5, 7, 8, 9, 12, 13); time of day only (6, 7, 8); blank
+venues the same (10); no self-check (11); `canAdd` always true (12); `Scheduler` renamed (the "not
+found" message).
 
 **We will not build.** Tests for `Parser`, `Exports`, `Storage`, alternative sessions or free
 windows; browser or screen tests; automation to run tests on GitHub; any change to the rules.

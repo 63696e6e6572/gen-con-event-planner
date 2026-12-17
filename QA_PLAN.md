@@ -1,6 +1,6 @@
 # QA plan
 
-Last updated: 2026-12-13
+Last updated: 2026-12-16
 Project size: 2
 
 ## The worst things that could go wrong, in order
@@ -16,19 +16,25 @@ Project size: 2
 
 ## The check command
 
-**None yet.** The project has no automated checks today (TECH_DEBT #2). When the first logic tests
-exist, one command will run them all and end with a table of results, and its exact form goes here
-and in `CLAUDE.md`. No test tool is added without the owner's yes; the project has no package
-manager, so the likely shape is a plain Node script, which needs nothing installed.
+From the project folder:
 
-Until then, the human checks in `UAT.md` are the only proof, and every "done" says which ones ran.
+```bash
+node --test tests/*.test.mjs
+```
+
+It needs Node (run with 22.23.3) and no installed packages; the app itself still needs no Node. Node
+lists each test as passed or failed and ends with the totals. A test marked "todo" records a known
+bug: it is listed but does not fail the run.
+
+It covers the clash and travel-time rules in `Scheduler` only. For everything else the human checks in
+`UAT.md` are still the only proof, and every "done" says which ones ran.
 
 ## Checks, and where each stands
 
 | Check | Status | Required before a release? | Notes |
 |---|---|---|---|
-| Logic tests for the core rules | not yet | yes, once they exist | Clash, buffer and overnight rules in `Scheduler`, date parsing in `Parser`, iCal times in `Exports`: worst failures 2-4. TECH_DEBT #2. |
-| Duplicate-code scan | not yet | no | One file of about 3,400 lines; the buffer defaults already appear in 4 places. Worth adding once tests exist. |
+| Logic tests for the core rules | partly: clash, buffer and overnight rules | yes | `tests/scheduler.test.mjs` covers worst failure 2. Date parsing in `Parser` and iCal times in `Exports` (worst failures 3-4) have no tests yet. |
+| Duplicate-code scan | not yet | no | One file of about 3,400 lines; the buffer defaults already appear in 4 places. Worth adding now that the first tests exist. |
 | Automated browser run of import, add, clash, export | not yet | no | Done by hand in `UAT.md` for now. Automating it needs a browser test tool, which is the owner's call. |
 | Other browsers | partly | Chrome and Edge: yes | Chrome and Edge by hand (UAT). Firefox and Safari are on the backlog (OPS-4). |
 | Narrow screens | skipped on purpose | no | Desktop-first; a phone layout is a later choice (FEAT-2, `DISCOVERY.md`). |
@@ -43,7 +49,7 @@ Until then, the human checks in `UAT.md` are the only proof, and every "done" sa
 |---|---|
 | Wording or docs | Read it back. |
 | One view or panel | That view by hand in Chrome and Edge. |
-| Scheduler, Parser, Storage, Exports | All of `UAT.md` U1-U4, and the logic tests once they exist. |
+| Scheduler, Parser, Storage, Exports | All of `UAT.md` U1-U4, and the check command above. |
 | Anything touching saved data (storage keys, backup format) | U1 with a backup from the previous version restored first. |
 
 ## Test environment rules
@@ -54,6 +60,7 @@ profile, or back up first, so testing never wipes the owner's real schedule.
 
 ## Known gaps
 
-- No automated tests at all (TECH_DEBT #2).
+- No automated tests for `Parser`, `Storage`, `Exports`, alternative sessions, free windows or the screens.
+- A travel buffer of 0 is treated as 5 or 15 (board BUG-3); its test is marked "todo".
 - Libraries load from CDNs with no tamper check (TECH_DEBT #1).
 - Firefox and Safari untested (board OPS-4).
