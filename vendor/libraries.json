@@ -1,0 +1,32 @@
+{
+  "about": "The outside libraries built into index.html. Each hash is SHA-384 of the file as published, checked against a second source before it was recorded. scripts/inline-libraries.mjs refuses any file that does not match; tests/libraries.test.mjs checks index.html against these.",
+  "libraries": [
+    {
+      "name": "xlsx",
+      "global": "XLSX",
+      "version": "0.20.3",
+      "license": "Apache-2.0",
+      "url": "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+      "sha384": "EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT",
+      "checkedAgainst": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz (2026-12-17)"
+    },
+    {
+      "name": "luxon",
+      "global": "luxon",
+      "version": "3.4.4",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/luxon@3.4.4/build/global/luxon.min.js",
+      "sha384": "8IfMRI2dZTiLP9YEdmV1crHEnWdDyLYVokg18OO8HivLDMuK1rbsaFRSQl7rgQ0D",
+      "checkedAgainst": "npm luxon-3.4.4.tgz, matching the registry's integrity hash (2026-12-17)"
+    },
+    {
+      "name": "lz-string",
+      "global": "LZString",
+      "version": "1.5.0",
+      "license": "MIT",
+      "url": "https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js",
+      "sha384": "0d+Gr7vM4Drod8E3hXKgciWJSWbjD/opKLLygI9ktiWbuvlDwQLzU46wJ9s5gsp7",
+      "checkedAgainst": "npm lz-string-1.5.0.tgz (2026-12-17)"
+    }
+  ]
+}

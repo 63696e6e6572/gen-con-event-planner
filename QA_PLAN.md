@@ -1,6 +1,6 @@
 # QA plan
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 Project size: 2
 
 ## The worst things that could go wrong, in order
@@ -26,7 +26,7 @@ It needs Node (run with 22.23.3) and no installed packages; the app itself still
 lists each test as passed or failed and ends with the totals. A test marked "todo" records a known
 bug: it is listed but does not fail the run.
 
-It covers the clash and travel-time rules in `Scheduler` only. For everything else the human checks in
+It covers the clash and travel-time rules in `Scheduler`, and that the built-in libraries are unchanged and load nothing from outside (`tests/libraries.test.mjs`). For everything else the human checks in
 `UAT.md` are still the only proof, and every "done" says which ones ran.
 
 ## Checks, and where each stands
@@ -62,5 +62,5 @@ profile, or back up first, so testing never wipes the owner's real schedule.
 
 - No automated tests for `Parser`, `Storage`, `Exports`, alternative sessions, free windows or the screens.
 - A travel buffer of 0 is treated as 5 or 15 (board BUG-3); its test is marked "todo".
-- Libraries load from CDNs with no tamper check (TECH_DEBT #1).
+- The built-in libraries are checked by tests, but their first browser run (`UAT.md` U5, U6) has not been logged yet.
 - Firefox and Safari untested (board OPS-4).
