@@ -21,4 +21,10 @@ is possible.
 
 ## Log
 
-_(nothing yet)_
+| Date | Who | Browser | Check | Result |
+|---|---|---|---|---|
+| 2026-12-18 | owner | Brave, Edge, Chrome, Firefox | Opened v0.1.10 with `events.xlsx` | Passed: everything they checked worked |
+| 2026-12-18 | owner | not recorded | No networking or Wi-Fi (the subject of U5; its steps were not reported one by one) | Passed: it works |
+| 2026-12-18 | owner | not recorded | U6: Network tab with Wi-Fi on | Passed: nothing from cdn.sheetjs.com or cdn.jsdelivr.net |
+
+Not run for v0.1.10: a v0.1.9 schedule carrying over.
