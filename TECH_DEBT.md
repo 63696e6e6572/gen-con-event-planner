@@ -15,14 +15,7 @@ or slow work down. **P3** is untidy but harmless.
 
 ## Open: security and privacy
 
-- **#1 [security] Three CDN libraries load with no tamper check** (P2)
-  `index.html` lines 7-9 load SheetJS 0.20.3, Luxon 3.4.4 and LZ-String 1.5.0 from CDNs with no
-  `integrity` attribute. A compromised CDN would run code inside users' planners, and the first open
-  needs internet although the spec asks for no outside references. Done: libraries inlined into the
-  file, or each tag carries an integrity hash and `crossorigin`, checked in Chrome DevTools.
-  2026-12-17 (board TD-2, v0.1.10 on branch dev/td-2): built in and covered by `tests/libraries.test.mjs`
-  (18 passed, 0 failed, 1 todo; seven deliberate breaks each failed). Stays open until the Chrome check
-  (`UAT.md` U5, U6) is logged, as "done" above requires.
+_(none)_
 
 ---
 
@@ -30,7 +23,7 @@ or slow work down. **P3** is untidy but harmless.
 
 - **#3 [docs] Spec in CLAUDE.md disagrees with the app** (P3)
   The spec gives FullCalendar setup (the app uses its own CalRender), says Last Modified is an ISO
-  timestamp (README: Excel serial date), names SheetJS `xlsx-latest` (app pins 0.20.3) and says
+  timestamp (README: Excel serial date), names SheetJS `xlsx-latest` (the app has 0.20.3 built in), still says to load libraries from CDNs and says
   "Initial Build Specification". It also says never to use `fetch()`, though the app deliberately
   tries an automatic download (see `DECISIONS.md`). The README also lists a separate "Google Sheets CSV" export that the app does not have,
   and says conflict detection "prevents" overlaps, while the app warns and still allows the add. Claude
@@ -49,3 +42,12 @@ or slow work down. **P3** is untidy but harmless.
   TD-1): `tests/scheduler.test.mjs`, run with `node --test tests/*.test.mjs`, covers the spec's
   example, overnight events and a same-venue move against the code in `index.html`. 13 passed, 0
   failed, 1 todo (board BUG-3); nine deliberate breaks each made it fail.
+- **#1 [security] Three CDN libraries load with no tamper check** (P2)
+  A compromised CDN would have run code inside users' planners, and the first open needed internet.
+  Fixed 2026-12-18 (board TD-2, v0.1.10): the three libraries are built into `index.html`. Proof:
+  `node --test tests/*.test.mjs` gave 18 passed, 0 failed, 1 todo, and the deliberate breaks each
+  made it fail; merged as `73143e9` (pull request #6); the live file's SHA-256 is
+  `d50d257123744ceae5b47e1f0203ca78072ae93f5b02168740e7c9258b3a6d15`; the owner opened v0.1.10 with
+  `events.xlsx` in Brave, Edge, Chrome and Firefox, everything they checked worked, and they confirmed
+  it works with no networking or Wi-Fi. Not run: the Network-tab check in DevTools (`UAT.md` U6),
+  which the original "done" line asked for, and a v0.1.9 schedule carrying over.

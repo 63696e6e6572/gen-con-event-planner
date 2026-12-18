@@ -1,6 +1,6 @@
 # QA plan
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 Project size: 2
 
 ## The worst things that could go wrong, in order
@@ -36,11 +36,11 @@ It covers the clash and travel-time rules in `Scheduler`, and that the built-in 
 | Logic tests for the core rules | partly: clash, buffer and overnight rules | yes | `tests/scheduler.test.mjs` covers worst failure 2. Date parsing in `Parser` and iCal times in `Exports` (worst failures 3-4) have no tests yet. |
 | Duplicate-code scan | not yet | no | One file of about 3,400 lines; the buffer defaults already appear in 4 places. Worth adding now that the first tests exist. |
 | Automated browser run of import, add, clash, export | not yet | no | Done by hand in `UAT.md` for now. Automating it needs a browser test tool, which is the owner's call. |
-| Other browsers | partly | Chrome and Edge: yes | Chrome and Edge by hand (UAT). Firefox and Safari are on the backlog (OPS-4). |
+| Other browsers | partly | Chrome and Edge: yes | Chrome and Edge by hand (UAT). v0.1.10 also opened in Brave and Firefox (2026-12-18). Full Firefox and Safari checks are on the backlog (OPS-4). |
 | Narrow screens | skipped on purpose | no | Desktop-first; a phone layout is a later choice (FEAT-2, `DISCOVERY.md`). |
 | Keyboard use and contrast | not yet | no | The spec asks for keyboard navigation and readable contrast; nothing checks it yet. |
-| Look at the live copy after a release | defined, run once | yes | The live copy is `index.html` on GitHub's `main` branch (board OPS-2). After a release, compare its SHA-256 with the released save; checked 2026-12-13: identical to v0.1.9. |
-| Human checks in `UAT.md` | defined, not run yet | U1-U4 | The only proof today; a check counts as run once it has a line in the `UAT.md` log. |
+| Look at the live copy after a release | defined, run | yes | The live copy is `index.html` on GitHub's `main` branch (board OPS-2). After a release, compare its SHA-256 with the released save; checked 2026-12-18: identical to v0.1.10. |
+| Human checks in `UAT.md` | partly run (v0.1.10) | U1-U4 | The only proof today; a check counts as run once it has a line in the `UAT.md` log. |
 | Sign-in and data-access checks | doesn't apply yet | | Needed once there is a sign-in (DEC-2). |
 
 ## What each kind of change needs before release
@@ -62,5 +62,5 @@ profile, or back up first, so testing never wipes the owner's real schedule.
 
 - No automated tests for `Parser`, `Storage`, `Exports`, alternative sessions, free windows or the screens.
 - A travel buffer of 0 is treated as 5 or 15 (board BUG-3); its test is marked "todo".
-- The built-in libraries are checked by tests, but their first browser run (`UAT.md` U5, U6) has not been logged yet.
-- Firefox and Safari untested (board OPS-4).
+- Not run for v0.1.10: the Network-tab check (`UAT.md` U6) and a v0.1.9 schedule carrying over.
+- Firefox has only had the v0.1.10 opening check, and Safari none (board OPS-4).
