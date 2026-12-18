@@ -23,7 +23,7 @@ _(none)_
 
 - **#3 [docs] Spec in CLAUDE.md disagrees with the app** (P3)
   The spec gives FullCalendar setup (the app uses its own CalRender), says Last Modified is an ISO
-  timestamp (README: Excel serial date), names SheetJS `xlsx-latest` (the app has 0.20.3 built in), still says to load libraries from CDNs and says
+  timestamp (README: Excel serial date), names SheetJS `xlsx-latest` (the app has 0.20.3 built in), still says to load libraries from CDNs, resets and stores data under `gencon_scheduler_v1` (the app uses `gencon_v1_user`, `gencon_v1_events` and `gencon_v1_meta`) and says
   "Initial Build Specification". It also says never to use `fetch()`, though the app deliberately
   tries an automatic download (see `DECISIONS.md`). The README also lists a separate "Google Sheets CSV" export that the app does not have,
   and says conflict detection "prevents" overlaps, while the app warns and still allows the add. Claude
