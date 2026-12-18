@@ -1,6 +1,6 @@
 # Architecture
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 Project size: 2
 
 ## What it is, in two sentences
@@ -58,7 +58,7 @@ All in `index.html`; line numbers are approximate (2026-12-13; from v0.1.10 add 
 
 1. ~~Make sure what's live is known and works (board OPS-1 to OPS-3, DEC-1).~~ Done 2026-12-16, apart from
    the import check in a real browser (`UAT.md` U3).
-2. The two P2 debts: ~~library tamper check~~ (built 2026-12-17, browser checks pending); ~~Scheduler tests~~ (done 2026-12-16).
+2. The two P2 debts: ~~library tamper check~~ (done 2026-12-18); ~~Scheduler tests~~ (done 2026-12-16).
 3. Backlog features in the order the owner chooses.
 
 ## Feature assessments
@@ -141,7 +141,7 @@ windows; browser or screen tests; automation to run tests on GitHub; any change 
 
 ### TD-2: protect the planner from tampered outside code (built 2026-12-17 as v0.1.10)
 
-**Where it fits.** TECH_DEBT #1. `index.html` lines 7-9 load SheetJS 0.20.3 (cdn.sheetjs.com),
+**Where it fits.** TECH_DEBT #1. Before this change, `index.html` lines 7-9 loaded SheetJS 0.20.3 (cdn.sheetjs.com),
 Luxon 3.4.4 and LZ-String 1.5.0 (jsDelivr) with no check. A changed copy would run inside the planner,
 where it can read the saved schedule. It touches Parser (`XLSX`), Storage (`LZString`) and everything
 that uses dates (`luxon`), but none of the app's own code changes.
@@ -242,6 +242,13 @@ Each break failed for its own reason:
 - B3 (U1 covers the same ground with a backup). Open it in a profile that has a v0.1.9 schedule: the same events, favorites and settings are
   still there.
 - Then `UAT.md` U1 to U4, as `QA_PLAN.md` requires for changes that affect Parser and Storage.
+
+**Browser results (2026-12-18, owner; live in pull request #6, `73143e9`).** The owner opened v0.1.10
+with `events.xlsx` in Brave, Edge, Chrome and Firefox, and everything they checked worked. They also
+confirmed it works with no networking or Wi-Fi. They also ran B2 (the Network tab, `UAT.md` U6) and
+reported it passed, with no browser recorded: nothing was requested from cdn.sheetjs.com or
+cdn.jsdelivr.net. B3 was later run by QA v1 on `http://localhost` with a test v0.1.9 schedule and
+passed (board OPS-6, `UAT.md` log).
 
 **Docs in the same change.** README "Dependencies (CDN)" and Architecture parts; `ARCHITECTURE.md`
 principle 2 and the Libraries row; `QA_PLAN.md` known gaps; `DECISIONS.md` (below); TECH_DEBT #1 to

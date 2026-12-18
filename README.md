@@ -57,9 +57,14 @@ No installation. No server. No account. Open `index.html` in Chrome or Edge and 
 6. Use the right panel to view event details, see conflicts, and get recommendations
 7. Export your final schedule from the right panel or toolbar
 
-To reset all data during testing:
+To reset data during testing, paste this into the browser console (F12).
+
+**Careful:** `gencon_v1_user` holds your schedule, favorites, friend's schedule and settings. Removing it cannot be undone, so use **Save Backup** first if any of it is real. The line is commented out for that reason; remove the `//` only for a full reset.
+
 ```js
-localStorage.removeItem("gencon_scheduler_v1");
+localStorage.removeItem("gencon_v1_events"); // imported event list
+localStorage.removeItem("gencon_v1_meta");   // when it was last updated and checked
+// localStorage.removeItem("gencon_v1_user"); // YOUR schedule, favorites and settings
 location.reload();
 ```
 
