@@ -245,8 +245,9 @@ Each break failed for its own reason:
 
 **Browser results (2026-12-18, owner; live in pull request #6, `73143e9`).** The owner opened v0.1.10
 with `events.xlsx` in Brave, Edge, Chrome and Firefox, and everything they checked worked. They also
-confirmed it works with no networking or Wi-Fi. Not run separately: B2 (the Network tab) and B3 (a
-v0.1.9 schedule carrying over).
+confirmed it works with no networking or Wi-Fi. They also ran B2 (the Network tab, `UAT.md` U6) and
+reported it passed, with no browser recorded: nothing was requested from cdn.sheetjs.com or
+cdn.jsdelivr.net. Not run: B3 (a v0.1.9 schedule carrying over).
 
 **Docs in the same change.** README "Dependencies (CDN)" and Architecture parts; `ARCHITECTURE.md`
 principle 2 and the Libraries row; `QA_PLAN.md` known gaps; `DECISIONS.md` (below); TECH_DEBT #1 to

@@ -62,5 +62,5 @@ profile, or back up first, so testing never wipes the owner's real schedule.
 
 - No automated tests for `Parser`, `Storage`, `Exports`, alternative sessions, free windows or the screens.
 - A travel buffer of 0 is treated as 5 or 15 (board BUG-3); its test is marked "todo".
-- Not run for v0.1.10: the Network-tab check (`UAT.md` U6) and a v0.1.9 schedule carrying over.
+- Not run for v0.1.10: a v0.1.9 schedule carrying over.
 - Firefox has only had the v0.1.10 opening check, and Safari none (board OPS-4).

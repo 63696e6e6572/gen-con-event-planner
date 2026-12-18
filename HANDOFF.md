@@ -51,9 +51,9 @@ Details in `ADOPTION-LOG.md`:
 ## Shipped but not checked by a person yet
 
 The owner opened v0.1.10 with `events.xlsx` in Brave, Edge, Chrome and Firefox, and everything they
-checked worked; they also confirmed it works with no networking or Wi-Fi (`UAT.md` log). Not run:
+checked worked; they also confirmed it works with no networking or Wi-Fi, and that the Network-tab check
+(`UAT.md` U6) passed (`UAT.md` log). Not run:
 
-- The Network-tab check (`UAT.md` U6).
 - A schedule saved in v0.1.9 carrying over to v0.1.10.
 
 ## Next, in order

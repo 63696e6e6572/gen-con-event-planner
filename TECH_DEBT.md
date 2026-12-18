@@ -49,5 +49,7 @@ _(none)_
   made it fail; merged as `73143e9` (pull request #6); the live file's SHA-256 is
   `d50d257123744ceae5b47e1f0203ca78072ae93f5b02168740e7c9258b3a6d15`; the owner opened v0.1.10 with
   `events.xlsx` in Brave, Edge, Chrome and Firefox, everything they checked worked, and they confirmed
-  it works with no networking or Wi-Fi. Not run: the Network-tab check in DevTools (`UAT.md` U6),
-  which the original "done" line asked for, and a v0.1.9 schedule carrying over.
+  it works with no networking or Wi-Fi. The owner also ran the Network-tab check in DevTools (`UAT.md`
+  U6, which the original "done" line asked for) and reported it passed on 2026-12-18 (browser not
+  recorded): nothing was requested from cdn.sheetjs.com or cdn.jsdelivr.net. Not run: a v0.1.9
+  schedule carrying over.
