@@ -57,7 +57,7 @@ All in `index.html`; line numbers are approximate (2026-12-13; from v0.1.10 add 
 ## Phased plan
 
 1. ~~Make sure what's live is known and works (board OPS-1 to OPS-3, DEC-1).~~ Done 2026-12-16, apart from
-   the import check in a real browser (`UAT.md` U3).
+   comparing three imported events with gencon.com (`UAT.md` U3 step 4, blocked 2026-12-17 by a sign-in).
 2. The two P2 debts: ~~library tamper check~~ (done 2026-12-18); ~~Scheduler tests~~ (done 2026-12-16).
 3. Backlog features in the order the owner chooses.
 
@@ -247,7 +247,7 @@ Each break failed for its own reason:
 with `events.xlsx` in Brave, Edge, Chrome and Firefox, and everything they checked worked. They also
 confirmed it works with no networking or Wi-Fi. They also ran B2 (the Network tab, `UAT.md` U6) and
 reported it passed, with no browser recorded: nothing was requested from cdn.sheetjs.com or
-cdn.jsdelivr.net. B3 was later run by QA v1 on `http://localhost` with a test v0.1.9 schedule and
+cdn.jsdelivr.net. B3 was later run by QA v1 on `http://127.0.0.1` with a test v0.1.9 schedule and
 passed (board OPS-6, `UAT.md` log).
 
 **Docs in the same change.** README "Dependencies (CDN)" and Architecture parts; `ARCHITECTURE.md`

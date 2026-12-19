@@ -27,7 +27,7 @@ is possible.
 | 2026-12-18 | owner | not recorded | No networking or Wi-Fi (the subject of U5; its steps were not reported one by one) | Passed: it works |
 | 2026-12-18 | owner | not recorded | U6: Network tab with Wi-Fi on | Passed: nothing from cdn.sheetjs.com or cdn.jsdelivr.net |
 
-A v0.1.9 schedule carrying over (B3) was later run by QA v1 with a test schedule on localhost (below); it has not been tried with the owner's own v0.1.9 data.
+A v0.1.9 schedule carrying over (B3) was later run by QA v1 with a test schedule on `http://127.0.0.1` (below); it has not been tried with the owner's own v0.1.9 data.
 
 2026-12-17, QA v1, Chrome (driven by the Claude extension), v0.1.10 (`index.html` SHA-256 `d50d2571...6d15`), export 2026-07-09.
 **Method:** run on `http://127.0.0.1` from a scratch copy, not opened from disk. The extension

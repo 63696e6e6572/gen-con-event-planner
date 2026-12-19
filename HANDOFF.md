@@ -54,16 +54,20 @@ The owner opened v0.1.10 with `events.xlsx` in Brave, Edge, Chrome and Firefox, 
 checked worked; they also confirmed it works with no networking or Wi-Fi, and that the Network-tab check
 (`UAT.md` U6) passed (`UAT.md` log).
 
-QA v1 then ran the browser checks on `http://localhost` (board OPS-6, `UAT.md` log): B3 (a v0.1.9
+QA v1 then ran the browser checks on `http://127.0.0.1` (board OPS-6, `UAT.md` log): B3 (a v0.1.9
 schedule carrying over, with a test schedule), U6 and U2 passed; U3 imported 26,426 of 26,426 events,
 with its comparison against gencon.com blocked by a sign-in; U1 failed at step 5, because Restore
 Backup is hidden when the schedule is empty (board BUG-7). It also found that Remove from Schedule
 fires three times (board BUG-6).
 
+Still outstanding for v0.1.10: U3 step 1 (a fresh download; there was no newer export) and step 4
+(blocked), U4 (the calendar export), and U1 step 5 once BUG-7 is fixed.
+
 ## Next, in order
 
 1. The owner picks the next card from the backlog. Known bugs waiting there: a travel buffer of 0 is
-   treated as 5 or 15 (BUG-3), and free time can ignore an event before 8 AM (BUG-4).
+   treated as 5 or 15 (BUG-3), free time can ignore an event before 8 AM (BUG-4), Remove from Schedule
+   fires three times (BUG-6), and Restore Backup is hidden when the schedule is empty (BUG-7).
 2. The owner updates `CLAUDE.md`, which still says to load the libraries from CDNs.
 
 ## Blocked, and what on
@@ -73,7 +77,8 @@ fires three times (board BUG-6).
 ## Unknown to this handoff
 
 - Whether the other three people who used it at Gen Con 2026 hit problems they did not mention.
-- How the 2026 exports look and save in a real browser (`UAT.md` U3 has not been run as written).
+- Whether imported events match gencon.com's own pages: `UAT.md` U3 step 4 is blocked by a sign-in. The
+  import itself was run in Chrome on 2026-12-17 (26,426 of 26,426 events from the 2026-07-09 export).
 
 ## Prompt for the next session
 
