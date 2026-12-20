@@ -93,9 +93,13 @@ export function loadApp() {
   const timers = [];
   // An element built as a real child is found in the page; one that only exists inside an HTML
   // string is a single stand-in per id, so repeated lookups get the same element, as in a browser.
+  // Elements the app makes itself, only when the page has none: they are not in the stand-in page.
+  const madeOnDemand = new Set(['backup-restore-input']);
   const document = {
-    getElementById: id => Object.values(elements).map(el => el.find(id)).find(Boolean)
-      ?? (elements[id] ??= Object.assign(new FakeElement(), { id })),
+    // Ids in madeOnDemand are null until the app makes them, as in a browser, so code that makes an
+    // element only when it is missing (the restore file input) really does make it.
+    getElementById: id => [...Object.values(elements), document.body].map(el => el.find(id)).find(Boolean)
+      ?? (madeOnDemand.has(id) ? null : (elements[id] ??= Object.assign(new FakeElement(), { id }))),
     createElement: tag => new FakeElement(tag),
     createDocumentFragment: () => new FakeElement('#fragment'),
     addEventListener() {}, querySelectorAll: () => [], querySelector: () => null,

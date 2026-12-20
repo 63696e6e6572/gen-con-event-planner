@@ -137,3 +137,12 @@ test('R10. after a restore, one click on Save Backup blanks the message on scree
   assert.ok(!page.panelHTML().includes(text), 'message still on screen after Save');
   assert.equal(page.document.getElementById('backup-restore-msg').className, 'backup-restore-msg', 'colour class left behind');
 });
+
+test('R11. two Restore Backup clicks reuse one file input with one change listener', () => {
+  const page = setup();
+  page.App.triggerRestorePicker();
+  page.App.triggerRestorePicker();
+  const inputs = page.document.body.children.filter(c => c.id === 'backup-restore-input');
+  assert.equal(inputs.length, 1, 'a second file input was made');
+  assert.equal((inputs[0].listeners.change || []).length, 1, 'change listener count');
+});
