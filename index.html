@@ -1459,6 +1459,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; f
       newEventIds:    new Set(), // IDs added since the last import (empty on first load)
       selectedId:     null,
       undoStack:      [],
+      backupMsg:      null,      // { text, type } of the last Save/Restore Backup message
       renderPending:  false,
     },
 
@@ -2516,7 +2517,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; f
     },
 
     restoreUserData(file) {
+      // Kept in state as well, because the redraw after a restore rebuilds the panel (BUG-7).
       const showMsg = (text, type) => {
+        this.state.backupMsg = { text, type };
         const el = document.getElementById('backup-restore-msg');
         if (!el) return;
         el.textContent = text;
@@ -3127,6 +3130,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; f
         div.className = 'empty-right';
         div.innerHTML = '<div class="empty-right-icon">📅</div><div><strong>Your schedule is empty</strong></div><div style="font-size:12px;margin-top:4px;">Browse events and click to add them to your schedule.</div>';
         frag.appendChild(div);
+        const backupSec = document.createElement('div');
+        backupSec.className = 'right-panel-section';
+        backupSec.appendChild(this.buildBackupSection());
+        frag.appendChild(backupSec);
         return frag;
       }
 
@@ -3143,12 +3150,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; f
           <button class="btn btn-secondary" id="exp-csv">⬇ Export CSV</button>
           <button class="btn btn-secondary" id="exp-ical">⬇ Export iCal (.ics)</button>
           <button class="btn btn-secondary" id="exp-print">🖨 Print Schedule</button>
-        </div>
-        <div class="backup-actions">
-          <button class="btn btn-secondary" id="exp-backup">💾 Save Backup</button>
-          <button class="btn btn-secondary" id="exp-restore">↩ Restore Backup</button>
-          <div class="backup-restore-msg" id="backup-restore-msg"></div>
         </div>`;
+      sumSec.appendChild(this.buildBackupSection());
       frag.appendChild(sumSec);
 
       // Recommendations
@@ -3183,11 +3186,42 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; f
         document.getElementById('exp-csv')     ?.addEventListener('click', () => Exports.exportCSV(scheduled));
         document.getElementById('exp-ical')    ?.addEventListener('click', () => Exports.exportICS(scheduled));
         document.getElementById('exp-print')   ?.addEventListener('click', () => Exports.printSchedule(scheduled));
-        document.getElementById('exp-backup')  ?.addEventListener('click', () => this.backupUserData());
-        document.getElementById('exp-restore') ?.addEventListener('click', () => this.triggerRestorePicker());
       }, 0);
 
       return frag;
+    },
+
+    // Save Backup and Restore Backup, with the last backup message (BUG-7). Restore always shows,
+    // so a backup can be brought back into an empty schedule. Save shows only when there is
+    // something to save, so an empty backup can't later be restored over a real schedule by mistake.
+    buildBackupSection() {
+      const st      = this.state;
+      const canSave = st.schedule.size > 0 || st.favorites.size > 0 || st.friendsSchedule.size > 0;
+      const div     = document.createElement('div');
+      div.className = 'backup-actions';
+      // Made first so a click can blank what is already on screen, not only the saved copy.
+      const msg = document.createElement('div');
+      // Each listener goes on the button made here, never through a later lookup by id: a second
+      // redraw before a timer runs would otherwise add a second listener to the same button.
+      const button = (id, label, onClick) => {
+        const b = document.createElement('button');
+        b.className   = 'btn btn-secondary';
+        b.id          = id;
+        b.textContent = label;
+        b.addEventListener('click', () => {
+          st.backupMsg = null;
+          msg.textContent = ''; msg.className = 'backup-restore-msg';
+          onClick();
+        });
+        div.appendChild(b);
+      };
+      if (canSave) button('exp-backup', '💾 Save Backup', () => this.backupUserData());
+      button('exp-restore', '↩ Restore Backup', () => this.triggerRestorePicker());
+      msg.id          = 'backup-restore-msg';
+      msg.className   = 'backup-restore-msg' + (st.backupMsg ? ' ' + st.backupMsg.type : '');
+      msg.textContent = st.backupMsg ? st.backupMsg.text : '';   // text only: it can quote the chosen file
+      div.appendChild(msg);
+      return div;
     },
 
     buildEventDetail(id) {
