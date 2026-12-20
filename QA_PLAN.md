@@ -26,7 +26,7 @@ It needs Node (run with 22.23.3) and no installed packages; the app itself still
 lists each test as passed or failed and ends with the totals. A test marked "todo" records a known
 bug: it is listed but does not fail the run.
 
-It covers the clash and travel-time rules in `Scheduler`, and that the built-in libraries are unchanged and load nothing from outside (`tests/libraries.test.mjs`). For everything else the human checks in
+It covers the clash and travel-time rules in `Scheduler`, that the built-in libraries are unchanged and load nothing from outside (`tests/libraries.test.mjs`), and Save and Restore Backup (`tests/backup.test.mjs`, which runs the app's own code with a stand-in page). For everything else the human checks in
 `UAT.md` are still the only proof, and every "done" says which ones ran.
 
 ## Checks, and where each stands
@@ -60,9 +60,9 @@ profile, or back up first, so testing never wipes the owner's real schedule.
 
 ## Known gaps
 
-- No automated tests for `Parser`, `Storage`, `Exports`, alternative sessions, free windows or the screens.
+- No automated tests for `Parser`, `Storage`, `Exports` (apart from the backup file), alternative sessions, free windows or the screens (apart from the backup buttons).
 - A travel buffer of 0 is treated as 5 or 15 (board BUG-3); its test is marked "todo".
 - A v0.1.9 schedule carrying over has been run only with a test schedule on `http://127.0.0.1` (QA v1, OPS-6), not with real v0.1.9 data.
-- Restore Backup is hidden when the schedule is empty, so `UAT.md` U1 fails at step 5 (TECH_DEBT #5, board BUG-7).
+- Restore Backup was hidden when the schedule was empty, so `UAT.md` U1 failed at step 5 (TECH_DEBT #5, board BUG-7). Fixed in v0.1.11 on branch `dev/bug-7` and covered by `tests/backup.test.mjs`; U1 has not been run in a browser on it yet.
 - Not run for v0.1.10: `UAT.md` U4 (calendar export) and U3 step 1 (a fresh download). U3 step 4 is blocked by a gencon.com sign-in.
 - Firefox has only had the v0.1.10 opening check, and Safari none (board OPS-4).

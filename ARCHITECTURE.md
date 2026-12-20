@@ -264,7 +264,7 @@ if: the file size causes problems, or a library needs frequent security updates.
 automatic library updates, a check of the gencon.com spreadsheet download (that is data, not code),
 newer library versions (same versions, only moved), or any change to the app's own code.
 
-### BUG-7: Restore Backup is hidden when the schedule is empty (planned 2026-12-20, not built)
+### BUG-7: Restore Backup is hidden when the schedule is empty (built 2026-12-20 as v0.1.11)
 
 **Where it fits.** TECH_DEBT #5, found by `UAT.md` U1 step 5 (QA v1, 2026-12-17). It touches the
 attendee's own data, so it is planned on Opus 5.5. Version v0.1.11.
@@ -340,6 +340,25 @@ friend's event, buffers 5 and 30):
 | Settings not restored | R4, R8 |
 | A backup key renamed (`friendsSchedule` to `friends`) | R7 |
 | Start-up line changed | the loader's "not found" message |
+
+**Results (2026-12-20, Node 22.23.3).** On the v0.1.10 file the new tests failed where they should:
+R1 "no Restore Backup button", R2 "no Save Backup with a favorite", R5 "message gone after the
+redraw", R6 "error message gone after the redraw". R8 also failed, at "no Restore Backup after
+clearing". After the fix, `node --test tests/*.test.mjs` gave 27 tests: 26 passed, 0 failed, 1 todo
+(BUG-3), the 18 earlier ones included. `index.html` is 1,198,697 bytes, SHA-256
+`7d9f58c7f39e3b795d0c309cf58f074dfb980cab620c73cc5e9a2eef39007604`. Each break failed for its own
+reason:
+1. Early return put back: R1, R8 ("no Restore Backup"), and R2.
+2. Save Backup shown always: R2 "Save Backup shown with nothing to save".
+3. Message not kept in state: R5, R6 ("gone after the redraw").
+4. Friend's schedule not restored: R4 "in memory", R8.
+5. Settings not restored: R4 "in memory", R8.
+6. Backup key renamed: R7 (the keys differ), R8.
+7. Start-up line changed: all eight R tests, with "App start-up line not found"; the 18 others passed.
+
+**Differs from the plan.** R8 also fails on the old file, at the Restore Backup check it makes after
+clearing; the plan said only its in-memory part would pass there. The message is set as text, never as
+HTML, because an error message can quote part of the chosen file.
 
 **Browser checks for QA v1** (Chrome, then Edge; test browser profile lease; QA's own test data on
 `http://127.0.0.1`, as in its 2026-12-17 run). One step can't be done by QA's browser extension, which
