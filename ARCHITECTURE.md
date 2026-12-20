@@ -373,10 +373,13 @@ would match "removed three times". Not changed here: BUG-6 is its own card.
 clearing; the plan said only its in-memory part would pass there. The message is set as text, never as
 HTML, because an error message can quote part of the chosen file.
 
-**Browser checks for QA v1** (Chrome, then Edge; test browser profile lease; QA's own test data on
+**Browser checks for QA v1** (planned as Chrome, then Edge; the run was Chrome only, and `UAT.md` says Edge and Firefox were not covered; test browser profile lease; QA's own test data on
 `http://127.0.0.1`, as in its 2026-12-17 run). One step can't be done by QA's browser extension, which
 skipped the file picker on 2026-12-17: choosing the file in the picker. QA hands the file to the
 planner's restore input as before, and the owner does one real picker click (Q1, step 5).
+QA's browser run was on `87e04e9`. The later fix that blanks the on-screen message when either backup
+button is clicked (Copilot's review of PR #9) is covered by R10, not re-run in a browser.
+
 - Q1 (`UAT.md` U1 as written). Import the spreadsheet, add three events, favorite one, reload, then
   Save Backup. Clear storage, reload, import the same spreadsheet. The right panel says "Your schedule
   is empty" and shows Restore Backup. Click it, choose the backup file: the three events and the

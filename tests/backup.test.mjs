@@ -125,3 +125,15 @@ test('R9. after two redraws in a row, one click on each backup button acts once'
   page.document.getElementById('exp-restore').click();
   assert.deepEqual(calls, { backup: 1, picker: 1 }, 'one click ran it more than once');
 });
+
+test('R10. after a restore, one click on Save Backup blanks the message on screen', () => {
+  const page = setup();
+  restore(page, BACKUP);
+  page.App.renderRightPanel();
+  const text = "Restored 2 scheduled, 1 favorited, and 1 friend's events.";
+  assert.ok(page.panelHTML().includes(text), 'message not showing before the click');
+  page.App.backupUserData = () => {};
+  page.document.getElementById('exp-backup').click();
+  assert.ok(!page.panelHTML().includes(text), 'message still on screen after Save');
+  assert.equal(page.document.getElementById('backup-restore-msg').className, 'backup-restore-msg', 'colour class left behind');
+});

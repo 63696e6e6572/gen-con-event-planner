@@ -28,7 +28,7 @@ _(none)_
   shows with an empty schedule, U1 passes as written, and an automated test covers it if one can.
   2026-12-20 (v0.1.11 on branch `dev/bug-7`): fixed and covered by `tests/backup.test.mjs` (after review:
   27 passed, 0 failed, 1 todo; eight deliberate breaks each failed). The success message after a restore also
-  stays now. Stays open until QA v1's browser checks, U1 included, pass.
+  stays now. QA v1's browser checks passed in Chrome (87e04e9). Stays open until v0.1.11 is merged and live.
 - **#6 [schedule] One click on Remove from Schedule removes the event three times** (P2)
   In the event details panel, one click shows three messages, and Undo then needs three presses. The
   likely cause is the panel's buttons being wired again on each redraw. Found 2026-12-17 during the

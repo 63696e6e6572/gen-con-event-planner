@@ -40,7 +40,7 @@ It covers the clash and travel-time rules in `Scheduler`, that the built-in libr
 | Narrow screens | skipped on purpose | no | Desktop-first; a phone layout is a later choice (FEAT-2, `DISCOVERY.md`). |
 | Keyboard use and contrast | not yet | no | The spec asks for keyboard navigation and readable contrast; nothing checks it yet. |
 | Look at the live copy after a release | defined, run | yes | The live copy is `index.html` on GitHub's `main` branch (board OPS-2). After a release, compare its SHA-256 with the released save; checked 2026-12-18: identical to v0.1.10. |
-| Human checks in `UAT.md` | partly run (v0.1.10) | U1-U4 | Logged in `UAT.md`: U2 and U6 passed, and the owner confirmed it works offline (U5, steps not reported one by one). U1 failed at step 5 (BUG-7). U3 imported every event, but step 1 was not run and step 4 is blocked by a gencon.com sign-in. U4 has not been run. |
+| Human checks in `UAT.md` | partly run (v0.1.10) | U1-U4 | Logged in `UAT.md`: U2 and U6 passed, and the owner confirmed it works offline (U5, steps not reported one by one). U1 passed in Chrome on v0.1.11 (127.0.0.1), with Edge, Firefox and file:// not covered. U3 imported every event, but step 1 was not run and step 4 is blocked by a gencon.com sign-in. U4 has not been run. |
 | Sign-in and data-access checks | doesn't apply yet | | Needed once there is a sign-in (DEC-2). |
 
 ## What each kind of change needs before release
@@ -63,6 +63,6 @@ profile, or back up first, so testing never wipes the owner's real schedule.
 - No automated tests for `Parser`, `Storage`, `Exports` (apart from the backup file), alternative sessions, free windows or the screens (apart from the backup buttons).
 - A travel buffer of 0 is treated as 5 or 15 (board BUG-3); its test is marked "todo".
 - A v0.1.9 schedule carrying over has been run only with a test schedule on `http://127.0.0.1` (QA v1, OPS-6), not with real v0.1.9 data.
-- Restore Backup was hidden when the schedule was empty, so `UAT.md` U1 failed at step 5 (TECH_DEBT #5, board BUG-7). Fixed in v0.1.11 on branch `dev/bug-7` and covered by `tests/backup.test.mjs`; U1 has not been run in a browser on it yet.
+- Restore Backup was hidden when the schedule was empty, so `UAT.md` U1 failed at step 5 (TECH_DEBT #5, board BUG-7). Fixed in v0.1.11 on branch `dev/bug-7` and covered by `tests/backup.test.mjs`; U1 then passed in Chrome (see the table above).
 - Not run for v0.1.10: `UAT.md` U4 (calendar export) and U3 step 1 (a fresh download). U3 step 4 is blocked by a gencon.com sign-in.
 - Firefox has only had the v0.1.10 opening check, and Safari none (board OPS-4).
