@@ -113,3 +113,15 @@ test('R8. save a backup, clear everything, restore it: all of it comes back (UAT
   restore(page, page.downloads[0].content);
   assert.deepEqual(saved(page), before);
 });
+
+test('R9. after two redraws in a row, one click on each backup button acts once', () => {
+  const page = setup({ schedule: ['A'] });
+  page.App.renderRightPanel(); // a second redraw before the first one's timers have run
+  page.runTimers();
+  const calls = { backup: 0, picker: 0 };
+  page.App.backupUserData = () => { calls.backup++; };
+  page.App.triggerRestorePicker = () => { calls.picker++; };
+  page.document.getElementById('exp-backup').click();
+  page.document.getElementById('exp-restore').click();
+  assert.deepEqual(calls, { backup: 1, picker: 1 }, 'one click ran it more than once');
+});

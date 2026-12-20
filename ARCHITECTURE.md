@@ -328,6 +328,7 @@ friend's event, buffers 5 and 30):
 | R6 | An invalid file: nothing changes in memory or storage, and "Invalid backup file." still shows after a redraw | unchanged, shown | fails (the message part) |
 | R7 | `backupUserData` writes exactly `version, exportedAt, schedule, favorites, friendsSchedule, prefs` | same keys | passes (format unchanged) |
 | R8 | Save a backup, clear the schedule, favorites and storage, restore the file: everything returns (U1 in Node) | equal | passes in memory; the button half is R1 |
+| R9 | (Added after review.) Two redraws in a row, then one click on Save Backup and one on Restore Backup | each runs once | fails on `2f92a20` (2 and 2) |
 
 **Breaking it on purpose**, on copies, with `PLANNER_HTML`:
 
@@ -345,9 +346,7 @@ friend's event, buffers 5 and 30):
 R1 "no Restore Backup button", R2 "no Save Backup with a favorite", R5 "message gone after the
 redraw", R6 "error message gone after the redraw". R8 also failed, at "no Restore Backup after
 clearing". After the fix, `node --test tests/*.test.mjs` gave 27 tests: 26 passed, 0 failed, 1 todo
-(BUG-3), the 18 earlier ones included. `index.html` is 1,198,697 bytes, SHA-256
-`7d9f58c7f39e3b795d0c309cf58f074dfb980cab620c73cc5e9a2eef39007604`. Each break failed for its own
-reason:
+(BUG-3), the 18 earlier ones included (save `2f92a20`). Each break failed for its own reason:
 1. Early return put back: R1, R8 ("no Restore Backup"), and R2.
 2. Save Backup shown always: R2 "Save Backup shown with nothing to save".
 3. Message not kept in state: R5, R6 ("gone after the redraw").
@@ -355,6 +354,20 @@ reason:
 5. Settings not restored: R4 "in memory", R8.
 6. Backup key renamed: R7 (the keys differ), R8.
 7. Start-up line changed: all eight R tests, with "App start-up line not found"; the 18 others passed.
+
+**After review (2026-12-20).** `buildBackupSection` first wired its buttons in a `setTimeout`, through
+`document.getElementById`. Two redraws before the timer ran would add two listeners to the same
+button. R9 showed it on `2f92a20`: one click ran Save Backup twice and opened the picker twice. The
+buttons are now made with `document.createElement`, with their listener added straight on, with no
+timer and no lookup. Result: 28 tests, 27 passed, 0 failed, 1 todo. Putting the timer back made only R9
+fail (2 and 2 calls). `index.html` is now 1,198,864 bytes, SHA-256
+`452557b694a898a9387d04522a46ef4ad71f9f511266c365299723e6c78ed5d2`. The stand-in page in
+`tests/helpers.mjs` now runs timers on request, keeps listeners and finds built elements by id.
+
+**BUG-6 likely has the same cause.** `buildEventDetail` wires its buttons, Remove from Schedule (`#btn-remove`)
+included, in a `setTimeout` through `document.getElementById` (~line 3410). The event details panel
+is redrawn more than once after a click, so the same button can collect several listeners, which
+would match "removed three times". Not changed here: BUG-6 is its own card.
 
 **Differs from the plan.** R8 also fails on the old file, at the Restore Backup check it makes after
 clearing; the plan said only its in-memory part would pass there. The message is set as text, never as

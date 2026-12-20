@@ -47,6 +47,7 @@ class FakeElement {
     this.tagName = tag.toUpperCase(); this.children = []; this._html = ''; this.textContent = '';
     this.className = ''; this.id = ''; this.value = ''; this.disabled = false; this.style = {}; this.dataset = {};
     this.classList = { add() {}, remove() {}, toggle() {}, contains: () => false };
+    this.listeners = {};
   }
   get innerHTML() { return this._html; }
   set innerHTML(html) { this._html = String(html); this.children = []; }
@@ -54,13 +55,22 @@ class FakeElement {
   append(...kids) { kids.forEach(k => this.appendChild(k)); }
   querySelectorAll() { return []; }
   querySelector() { return null; }
-  addEventListener() {}
-  removeEventListener() {}
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  removeEventListener(type, fn) { this.listeners[type] = (this.listeners[type] || []).filter(f => f !== fn); }
   setAttribute() {}
   removeAttribute() {}
   focus() {}
-  click() {}
+  click() { for (const fn of this.listeners.click || []) fn({ type: 'click', target: this, preventDefault() {} }); }
   remove() {}
+  find(id) {
+    for (const child of this.children) {
+      if (!(child instanceof FakeElement)) continue;
+      if (child.id === id) return child;
+      const deeper = child.find(id);
+      if (deeper) return deeper;
+    }
+    return null;
+  }
   toHTML() {
     const inner = this._html + this.children.map(c => c.toHTML ? c.toHTML() : '').join('') + escapeText(this.textContent);
     if (this.tagName === '#FRAGMENT') return inner;
@@ -80,8 +90,12 @@ export function loadApp() {
   const elements = {};
   const storage = new Map();
   const downloads = [];
+  const timers = [];
+  // An element built as a real child is found in the page; one that only exists inside an HTML
+  // string is a single stand-in per id, so repeated lookups get the same element, as in a browser.
   const document = {
-    getElementById: id => (elements[id] ??= Object.assign(new FakeElement(), { id })),
+    getElementById: id => Object.values(elements).map(el => el.find(id)).find(Boolean)
+      ?? (elements[id] ??= Object.assign(new FakeElement(), { id })),
     createElement: tag => new FakeElement(tag),
     createDocumentFragment: () => new FakeElement('#fragment'),
     addEventListener() {}, querySelectorAll: () => [], querySelector: () => null,
@@ -89,7 +103,7 @@ export function loadApp() {
   };
   const context = vm.createContext({
     console, document,
-    setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame: () => 0,
+    setTimeout: fn => { timers.push(fn); return timers.length; }, clearTimeout() {}, requestAnimationFrame: () => 0,
     localStorage: {
       getItem: k => (storage.has(k) ? storage.get(k) : null),
       setItem: (k, v) => storage.set(k, String(v)),
@@ -103,7 +117,8 @@ export function loadApp() {
   const { App, Storage, Exports } = context.__planner;
   Exports.download = (content, filename, mime) => downloads.push({ content, filename, mime });
   return {
-    App, Storage, luxon: context.luxon, storage, downloads,
+    App, Storage, luxon: context.luxon, storage, downloads, document,
     panelHTML: () => document.getElementById('right-panel').toHTML(),
+    runTimers: () => { while (timers.length) timers.shift()(); },
   };
 }
