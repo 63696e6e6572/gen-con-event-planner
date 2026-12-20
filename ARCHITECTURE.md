@@ -329,6 +329,8 @@ friend's event, buffers 5 and 30):
 | R7 | `backupUserData` writes exactly `version, exportedAt, schedule, favorites, friendsSchedule, prefs` | same keys | passes (format unchanged) |
 | R8 | Save a backup, clear the schedule, favorites and storage, restore the file: everything returns (U1 in Node) | equal | passes in memory; the button half is R1 |
 | R9 | (Added after review.) Two redraws in a row, then one click on Save Backup and one on Restore Backup | each runs once | fails on `2f92a20` (2 and 2) |
+| R10 | (Added after Copilot's review of PR #9.) Restore, redraw, then one click on Save Backup | the message on screen is empty | fails on `4ba092d` ("message still on screen after Save") |
+| R11 | (Added after Copilot's second review of PR #9.) Two calls to `triggerRestorePicker()` | one `#backup-restore-input`, one change listener | a break that always makes a new input fails only R11 |
 
 **Breaking it on purpose**, on copies, with `PLANNER_HTML`:
 
@@ -363,6 +365,12 @@ timer and no lookup. Result: 28 tests, 27 passed, 0 failed, 1 todo. Putting the 
 fail (2 and 2 calls). `index.html` is now 1,198,864 bytes, SHA-256
 `452557b694a898a9387d04522a46ef4ad71f9f511266c365299723e6c78ed5d2`. The stand-in page in
 `tests/helpers.mjs` now runs timers on request, keeps listeners and finds built elements by id.
+
+**Current totals (2026-12-20, save `833ab9a`).** After R10 (`ba5edcd`) and R11 (`833ab9a`), with the stand-in
+page also searching `document.body`: `node --test tests/*.test.mjs` gives 30 tests (14 scheduler, 5
+library, 11 backup): 29 passed, 0 failed, 1 todo (BUG-3). `index.html` is 1,199,055 bytes, SHA-256
+`e425e6c9661391239bfd625707d1c3e433addfe9004e86f39ff4403ded3be361`. The earlier totals above are
+kept as the record of each step.
 
 **BUG-6 likely has the same cause.** `buildEventDetail` wires its buttons, Remove from Schedule (`#btn-remove`)
 included, in a `setTimeout` through `document.getElementById` (~line 3410). The event details panel

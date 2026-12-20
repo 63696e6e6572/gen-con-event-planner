@@ -26,8 +26,8 @@ _(none)_
   buttons are added. So in a new browser, or after clearing data, a backup can't be restored until
   some event is added first. Found 2026-12-17 by `UAT.md` U1 step 5 (board BUG-7). Done: Restore Backup
   shows with an empty schedule, U1 passes as written, and an automated test covers it if one can.
-  2026-12-20 (v0.1.11 on branch `dev/bug-7`): fixed and covered by `tests/backup.test.mjs` (after review:
-  27 passed, 0 failed, 1 todo; eight deliberate breaks each failed). The success message after a restore also
+  2026-12-20 (v0.1.11 on branch `dev/bug-7`): fixed and covered by `tests/backup.test.mjs` (after review,
+  save `833ab9a`: 30 tests, 29 passed, 0 failed, 1 todo; every deliberate break failed for its own reason). The success message after a restore also
   stays now. QA v1's browser checks passed in Chrome (87e04e9). Stays open until v0.1.11 is merged and live.
 - **#6 [schedule] One click on Remove from Schedule removes the event three times** (P2)
   In the event details panel, one click shows three messages, and Undo then needs three presses. The
