@@ -59,3 +59,33 @@ was never opened. Data used: test data created for these checks only, cleared af
 - **Found on the way:** one click on Remove from Schedule in the event details panel removes the
   event three times ("Removed from schedule" shown three times), and Undo then needs three presses to
   bring it back. Seen twice.
+
+2026-12-20, QA v1, Chrome (driven by the Claude extension), v0.1.11 from branch `dev/bug-7` at
+`87e04e9` (`index.html` SHA-256 `452557b6...d5d2`, 1,198,864 bytes, hash checked on the file and again
+as served), export 2026-07-09. **Method:** as above, `http://127.0.0.1` from a scratch copy, test data
+only, cleared afterwards. The owner never opened `file://` or their own schedule.
+These are the checks for BUG-7 (Restore Backup hidden when the schedule is empty).
+
+- **1, pass.** Fresh storage, spreadsheet imported ("26,426 events loaded"): the right panel says
+  "Your schedule is empty", shows Restore Backup, and has no Save Backup (the button is not on the page).
+- **2, pass.** After favoriting one event (RPG26ND300795) with nothing scheduled, Save Backup appears
+  next to Restore Backup, and the panel still says the schedule is empty.
+- **3 (U1 as written), pass.** Added 3 events (RPG26ND300795, RPG26ND300852, ZED26ND301347), kept 1
+  favorite (RPG26ND300795), set buffers 7 and 30. Reload: the 3 events, the favorite star and buffers
+  were still there. Save Backup gave one file, `gencon_backup_2026-12-20.json`, 283 bytes, with those
+  3 events, the favorite and buffers 7 and 30. Cleared this address's storage, reloaded, imported the same
+  spreadsheet: schedule empty, Restore Backup visible. Clicked Restore Backup once; the native file picker
+  opened and the owner chose the backup file. Result: the message "Restored 3 scheduled, 1 favorited,
+  and 0 friend's events." showed in green under the buttons and was still visible when I looked
+  (about a minute later, after a screenshot); header "3 events · 8.0 hrs · $10.00".
+- **4, pass.** Reload: the 3 events and the favorite star are still there, and Settings shows 7 and 30
+  (not the defaults 5 and 15).
+- **5, pass.** One Save Backup click gave exactly one new file in Downloads (checked by listing the
+  folder before and after). One Restore Backup click opened the picker once (counted at 1 after my
+  single click). Repeated with counters that count but open nothing: one click is 1 picker call, a
+  second click makes 2 (no stacking, one restore input on the page); one Save Backup click is 1 download.
+  One oddity: a counter left running through the owner's pick read 2, not 1. My own clicks on the button
+  were 1; the second was after the owner took over, so most likely the owner pressed the button again or
+  Chrome re-opened it. Not reproduced by clicking, and not counted as a failure.
+- **Not covered:** Edge and Firefox (not in this run); `file://` (the extension cannot open it);
+  the owner's own schedule. Not seen: BUG-6's triple remove was not re-tested here.
