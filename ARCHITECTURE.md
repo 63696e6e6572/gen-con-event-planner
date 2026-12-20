@@ -1,6 +1,6 @@
 # Architecture
 
-Last updated: 2026-12-18
+Last updated: 2026-12-20
 Project size: 2
 
 ## What it is, in two sentences
@@ -263,3 +263,107 @@ if: the file size causes problems, or a library needs frequent security updates.
 **We will not build.** A Content-Security-Policy (worth a later card; it behaves oddly on `file://`),
 automatic library updates, a check of the gencon.com spreadsheet download (that is data, not code),
 newer library versions (same versions, only moved), or any change to the app's own code.
+
+### BUG-7: Restore Backup is hidden when the schedule is empty (planned 2026-12-20, not built)
+
+**Where it fits.** TECH_DEBT #5, found by `UAT.md` U1 step 5 (QA v1, 2026-12-17). It touches the
+attendee's own data, so it is planned on Opus 5.5. Version v0.1.11.
+
+**The real code path, traced 2026-12-20 on `main` (28ef6cb).**
+- `App.renderRightPanel` (~line 2970) puts `App.buildDefaultRight` (~3118) in the right panel
+  whenever no event is selected. When nothing is scheduled, `buildDefaultRight` returns after the
+  "Your schedule is empty" note (~3125), before the Save Backup and Restore Backup buttons (~3147).
+- The right panel is empty until an event list is loaded (`<div id="right-panel">` starts empty, and
+  only `App.loadData` leads to a render). So a restore can never run before an import. That matters,
+  because `App.restoreUserData` drops every ID that is not in the loaded event list.
+- **Why no success message stays.** `restoreUserData` (~2518) writes its message into
+  `#backup-restore-msg`, then calls `App.scheduleRender`. On the next frame, `App.render` calls
+  `renderRightPanel`, which rebuilds the panel and an empty `#backup-restore-msg`. So the message is
+  gone almost at once. Error messages ("Invalid backup file.") stay, because that path doesn't redraw.
+- `restoreUserData` replaces the schedule, favorites and friend's schedule, merges the saved settings
+  into the current ones, and saves to `gencon_v1_user` through `App.persistUser`.
+- Reproduced in Node on today's file (the test setup below). With 3 events loaded and an empty
+  schedule, the panel had no Restore Backup. A restore of 2 scheduled, 1 favorite, 1 friend's event
+  and buffers 5/30 set exactly those, in memory and in storage. After the redraw, the message was
+  empty.
+
+**Reused, by name.** `App.backupUserData` and the backup file format, unchanged. `App.triggerRestorePicker`
+and `App.restoreUserData`. `App.buildDefaultRight` and `App.renderRightPanel`. The
+`.backup-restore-msg` styles. The tests reuse `tests/helpers.mjs`, `PLANNER_HTML` and the built-in
+libraries (so Luxon is real in the tests).
+
+**New, each in one place.**
+- `App.buildBackupSection()`, next to `buildDefaultRight`. It holds the backup buttons, their click
+  wiring and the last message, and is used by both the empty and non-empty branches. Restore Backup
+  always shows. Save Backup shows when there is anything to save (see below).
+- `App.state.backupMsg`, holding `{ text, type }`. `restoreUserData` writes its message there, as
+  well as into the page, so the redraw shows it again. It stays until the next Save or Restore click,
+  or a reload.
+- `loadApp()` in `tests/helpers.mjs`. It runs the app's own `<script>` from `index.html` (or
+  `PLANNER_HTML`) in Node, with the built-in libraries, a small stand-in page (elements that accept
+  any property; HTML kept as text), a stand-in `localStorage`, a `FileReader` that reads a test
+  string, and no timers. To reach `App`, it swaps the start-up line
+  `document.addEventListener('DOMContentLoaded', () => App.init());` for one that hands back `App` and
+  `Storage`. If that line is missing, it stops with a clear message. Nothing in `index.html` changes
+  for the tests.
+- `tests/backup.test.mjs`, run by the same command.
+
+**Should Save Backup show with an empty schedule? Recommendation: only when there is something to
+save** (at least one scheduled, favorited or friend's event). Risk if it always showed: an attendee
+in a fresh browser could save a backup with nothing in it. Browsers usually add "(1)" to a repeated
+download name rather than overwrite, but that empty file is then the newest one. Restoring it later
+would clear their schedule with no warning. Cost of hiding it: settings alone (the two buffer
+numbers) can't be backed up while nothing is scheduled or favorited.
+
+**Test cases** (3 test events loaded on a convention day; a backup of 2 scheduled, 1 favorite, 1
+friend's event, buffers 5 and 30):
+
+| # | Case | Expected | Today |
+|---|---|---|---|
+| R1 | Empty schedule: the right panel offers Restore Backup | yes | fails |
+| R2 | Empty schedule, nothing favorited: no Save Backup; then with one favorite: Save Backup | no, then yes | fails (second half) |
+| R3 | One scheduled event: both buttons | yes | passes (keeps today's behaviour) |
+| R4 | Restore with an empty schedule: schedule, favorites, friend's schedule and settings in memory and in `gencon_v1_user` are exactly the backup's | equal | passes (guards the restore itself) |
+| R5 | After a restore and the redraw, the panel says "Restored 2 scheduled, 1 favorited, and 1 friend's events." | shown | fails |
+| R6 | An invalid file: nothing changes in memory or storage, and "Invalid backup file." still shows after a redraw | unchanged, shown | fails (the message part) |
+| R7 | `backupUserData` writes exactly `version, exportedAt, schedule, favorites, friendsSchedule, prefs` | same keys | passes (format unchanged) |
+| R8 | Save a backup, clear the schedule, favorites and storage, restore the file: everything returns (U1 in Node) | equal | passes in memory; the button half is R1 |
+
+**Breaking it on purpose**, on copies, with `PLANNER_HTML`:
+
+| Break | Must fail |
+|---|---|
+| Put the early return back in `buildDefaultRight` | R1 |
+| Save Backup shown always | R2 |
+| Message no longer kept in `state.backupMsg` | R5, R6 |
+| `restoreUserData` no longer restores the friend's schedule | R4, R8 |
+| Settings not restored | R4, R8 |
+| A backup key renamed (`friendsSchedule` to `friends`) | R7 |
+| Start-up line changed | the loader's "not found" message |
+
+**Browser checks for QA v1** (Chrome, then Edge; test browser profile lease; QA's own test data on
+`http://127.0.0.1`, as in its 2026-12-17 run). One step can't be done by QA's browser extension, which
+skipped the file picker on 2026-12-17: choosing the file in the picker. QA hands the file to the
+planner's restore input as before, and the owner does one real picker click (Q1, step 5).
+- Q1 (`UAT.md` U1 as written). Import the spreadsheet, add three events, favorite one, reload, then
+  Save Backup. Clear storage, reload, import the same spreadsheet. The right panel says "Your schedule
+  is empty" and shows Restore Backup. Click it, choose the backup file: the three events and the
+  favorite come back. Under the buttons, "Restored 3 scheduled, 1 favorited, and 0 friend's events."
+  stays visible.
+- Q2. Reload after Q1: the three events and the favorite are still there, and Settings shows the
+  backup's buffers.
+- Q3. Fresh storage, after an import: no Save Backup until one event is favorited or added.
+
+**Docs in the same change.** `UAT.md` U1 (only if its wording no longer matches), `README.md` (where
+backups are), `ARCHITECTURE.md` (this entry's results), `QA_PLAN.md` (the check command covers
+backups), `DECISIONS.md` (below), TECH_DEBT #5 to Done once Q1 passes in a browser, `HANDOFF.md`.
+
+**DECISIONS.md entry.** "[2026-12-20] Save Backup shows only when there is something to save, while
+Restore Backup always shows. Why: an empty backup could later be restored by mistake and clear a
+schedule. Revisit if: attendees want to back up settings alone."
+
+**We will not build.** Any change to the backup file format (not needed: the bug is in where the
+buttons appear, and in the message being redrawn away). A restore before an event list is loaded (not
+reachable, see above). A warning before a restore replaces a non-empty schedule: worth its own card,
+because today a restore silently replaces what is there. BUG-6 (Remove from Schedule fires three
+times). A pop-up message (toast) for the restore.
