@@ -302,7 +302,9 @@ libraries (so Luxon is real in the tests).
 - `loadApp()` in `tests/helpers.mjs`. It runs the app's own `<script>` from `index.html` (or
   `PLANNER_HTML`) in Node, with the built-in libraries, a small stand-in page (elements that accept
   any property; HTML kept as text), a stand-in `localStorage`, a `FileReader` that reads a test
-  string, and no timers. To reach `App`, it swaps the start-up line
+  string, and a `setTimeout` stand-in that queues callbacks instead of running them. A test runs the
+  queue when it chooses, with `runTimers()` (R9 relies on this to make two redraws before any timer
+  runs). To reach `App`, it swaps the start-up line
   `document.addEventListener('DOMContentLoaded', () => App.init());` for one that hands back `App` and
   `Storage`. If that line is missing, it stops with a clear message. Nothing in `index.html` changes
   for the tests.
