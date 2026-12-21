@@ -21,14 +21,6 @@ _(none)_
 
 ## Open: everything else
 
-- **#5 [backup] Restore Backup is hidden when the schedule is empty** (P2)
-  `buildDefaultRight` in `index.html` returns early when nothing is scheduled, before the backup
-  buttons are added. So in a new browser, or after clearing data, a backup can't be restored until
-  some event is added first. Found 2026-12-17 by `UAT.md` U1 step 5 (board BUG-7). Done: Restore Backup
-  shows with an empty schedule, U1 passes as written, and an automated test covers it if one can.
-  2026-12-20 (v0.1.11 on branch `dev/bug-7`): fixed and covered by `tests/backup.test.mjs` (after review,
-  save `833ab9a`: 30 tests, 29 passed, 0 failed, 1 todo; every deliberate break failed for its own reason). The success message after a restore also
-  stays now. QA v1's browser checks passed in Chrome (87e04e9). Stays open until v0.1.11 is merged and live.
 - **#6 [schedule] One click on Remove from Schedule removes the event three times** (P2)
   In the event details panel, one click shows three messages, and Undo then needs three presses. The
   likely cause is the panel's buttons being wired again on each redraw. Found 2026-12-17 during the
@@ -46,6 +38,14 @@ _(none)_
 
 ## Done
 
+- **#5 [backup] Restore Backup is hidden when the schedule is empty** (P2)
+  In a new browser, or after clearing data, a backup couldn't be restored until some event was added
+  first, because `buildDefaultRight` returned before adding the backup buttons. Found 2026-12-17 by
+  `UAT.md` U1 step 5 (board BUG-7). Fixed 2026-12-21 (v0.1.11, pull request #9, merged as `5fde04a`):
+  Restore Backup always shows on the overview, and the message after a restore stays. Proof:
+  `tests/backup.test.mjs` (R1-R11), on `main` 30 tests, 29 passed, 0 failed, 1 todo, with every
+  deliberate break failing for its own reason. QA v1 ran U1 as written in Chrome on `87e04e9` and it
+  passed (`UAT.md` log). The live `index.html` is the tested file, SHA-256 `e425e6c9...e361`.
 - **#4 [repo] .claude/settings.local.json is saved in git** (P3)
   A per-computer permissions file, tracked since v0.0.2. Fixed 2026-12-13 in pull request #1: removed
   from git with `git rm --cached`, listed in `.gitignore`; `git check-ignore` confirms it and the file
