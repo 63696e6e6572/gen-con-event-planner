@@ -3,7 +3,7 @@
 Known shortcuts and loose ends in the planner, kept here so they get fixed on purpose rather than
 rediscovered. Items are never removed: a fixed one moves to Done with the date and the evidence.
 
-Last reviewed: 2026-12-18
+Last reviewed: 2026-12-21
 
 Each item is one bold line, `- **#N [area] Title** (priority)`, followed by a short note on the problem,
 why it matters and what fixed looks like.
